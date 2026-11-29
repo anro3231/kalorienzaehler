@@ -197,8 +197,8 @@ function drawComparisonChart(days){
   const diffLabel=hasBurn?(difference>0?'+':'')+fmt(difference):'–';
   const diffColor=!hasBurn?'#82918d':difference>0?'#c96567':difference<0?'#238269':'#657e74';
   el('text',{x:cx,y:Math.max(10,y(Math.max(intake[i],burn[i]))-8),'text-anchor':'middle',fill:diffColor,'font-size':9,'font-weight':750},diffLabel);
-  el('text',{x:cx,y:top+plotHeight+16,'text-anchor':'middle',fill:isToday?'#6957a1':'#657e74','font-size':9,'font-weight':isToday?750:600},['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()]);
-  el('text',{x:cx,y:top+plotHeight+29,'text-anchor':'middle',fill:isToday?'#6957a1':'#657e74','font-size':9,'font-weight':isToday?750:600},String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.');
+  el('text',{x:cx,y:top+plotHeight+16,'text-anchor':'middle',fill:'#657e74','font-size':9,'font-weight':600},['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()]);
+  el('text',{x:cx,y:top+plotHeight+29,'text-anchor':'middle',fill:'#657e74','font-size':9,'font-weight':600},String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.');
  });
  svg.setAttribute('aria-label','Aufgenommene und verbrauchte Kalorien der angezeigten Woche.');
 }
