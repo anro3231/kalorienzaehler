@@ -227,10 +227,10 @@ async function syncGarminWeight(){
     const metrics=Array.isArray(summary?.allWeightMetrics)&&summary.allWeightMetrics.length?summary.allWeightMetrics:[summary?.latestWeight||summary];
     for(const metric of metrics){
      let date=String(metric?.calendarDate||metric?.date||metric?.timestampGMT||metric?.weightDate||fallbackDate).slice(0,10);
-     if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))date=fallbackDate;
+     if(!/^\d{4}-\d{2}-\d{2}$/.test(date))date=fallbackDate;
      let kg=Number(metric?.weight??metric?.weightInGrams??metric?.value);
      if(kg>500)kg=kg/1000;
-     if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!Number.isFinite(kg)||kg<=Number(state.weightMin||80)||kg>500)continue;
+     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(kg)||kg<=Number(state.weightMin||80)||kg>500)continue;
      (grouped[date]??=[]).push(kg);count++;
     }
    }
