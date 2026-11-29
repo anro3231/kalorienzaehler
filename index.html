@@ -290,7 +290,7 @@ function drawWeight(){
  const labelIdx=[...new Set([0,Math.round((plotted.length-1)/2),plotted.length-1])];
  labelIdx.forEach(i=>{if(plotted[i])el('text',{x:x(i),y:H-9,'text-anchor':i===0?'start':i===plotted.length-1?'end':'middle',fill:'#778a82','font-size':10},plotted[i].label)});
  const avg=vals.reduce((a,b)=>a+b,0)/vals.length,change=vals[vals.length-1]-vals[0],changeText=(change>0?'+':'')+change.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' kg';
- const periodText={days:'letzte '+plotted.length+' Messungen',weeks:'letzte '+plotted.length+' Wochen',months:'letzte '+plotted.length+' Monate',years:plotted.length+' Jahre'}[weightPeriod];
+ const periodText={days:'letzte 30 Tage',weeks:'letzte 12 Wochen',months:'letzte 6 Monate',years:'letzte 2 Jahre'}[weightPeriod];
  note.textContent=periodText+' · Ø '+avg.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' kg · Veränderung im Zeitraum '+changeText+(goal?' · Ziel '+goal.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' kg':'');
 }
 document.querySelectorAll('[data-weight-period]').forEach(b=>b.addEventListener('click',()=>{weightPeriod=b.dataset.weightPeriod;drawWeight()}));
