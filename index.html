@@ -208,7 +208,26 @@ function setChartTab(which){const intake=which==='intake';$('intakePanel').class
 $('showIntakeChart').onclick=()=>setChartTab('intake');$('showBurnChart').onclick=()=>setChartTab('burn');
 
 $('syncAppleHealth').onclick=()=>{window.location.href='shortcuts://run-shortcut?name=Kalorien%20Gewicht%20synchronisieren'};
-function receiveHealthWeight(){const params=new URLSearchParams(location.search),payload=params.get('healthWeight');if(!payload)return;const grouped={};let count=0;payload.split(/\\r?\\n|,/).forEach(line=>{const m=line.trim().match(/^(\\d{4}-\\d{2}-\\d{2})[|;:]([0-9]+(?:[.,][0-9]+)?)$/);if(!m)return;const kg=Number(m[2].replace(',','.'));if(kg<20||kg>500||!Number.isFinite(kg))return;(grouped[m[1]]??=[]).push(kg);count++});if(count){Object.entries(grouped).forEach(([date,values])=>{state.weights[date]=Math.round(values.reduce((a,b)=>a+b,0)/values.length*100)/100});save();drawWeight();$('healthImportStatus').textContent=count+' Gewichtsmessungen aus Apple Health übernommen ('+Object.keys(grouped).length+' Tage).';}else{$('healthImportStatus').textContent='Keine gültigen Gewichtsdaten vom Kurzbefehl empfangen.';}history.replaceState(null,'',location.pathname+location.hash);}
+function receiveHealthWeight(){
+ const params=new URLSearchParams(location.search),payload=params.get('healthWeight');if(!payload)return;
+ const grouped={};let count=0;
+ payload.split(/\r?\n|,/).forEach(line=>{
+  const m=line.trim().match(/^(\d{4}-\d{2}-\d{2}|\d{2}\.\d{2}\.\d{2,4})[|;:]([0-9]+(?:[.,][0-9]+)?)$/);if(!m)return;
+  let date=m[1];
+  if(date.includes('.')){
+   const parts=date.split('.'),year=parts[2].length===2?(Number(parts[2])>=50?'19':'20')+parts[2]:parts[2];
+   date=year+'-'+parts[1].padStart(2,'0')+'-'+parts[0].padStart(2,'0');
+  }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+  const [y,mo,d]=date.split('-').map(Number),check=new Date(Date.UTC(y,mo-1,d));
+  if(check.getUTCFullYear()!==y||check.getUTCMonth()!==mo-1||check.getUTCDate()!==d)return;
+  const kg=Number(m[2].replace(',','.'));if(kg<20||kg>500||!Number.isFinite(kg))return;
+  (grouped[date]??=[]).push(kg);count++;
+ });
+ if(count){Object.entries(grouped).forEach(([date,values])=>{state.weights[date]=Math.round(values.reduce((a,b)=>a+b,0)/values.length*100)/100});save();drawWeight();$('healthImportStatus').textContent=count+' Gewichtsmessungen aus Apple Health übernommen ('+Object.keys(grouped).length+' Tage).';}
+ else{$('healthImportStatus').textContent='Keine gültigen Gewichtsdaten vom Kurzbefehl empfangen.';}
+ history.replaceState(null,'',location.pathname+location.hash);
+}
 function drawWeight(){
  const entries=Object.entries(state.weights||{}).filter(([date,kg])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(kg))&&Number(kg)>0).sort((a,b)=>a[0].localeCompare(b[0]));
  const latest=entries[entries.length-1],first=entries[0],goal=Number(state.weightGoal)||0;
