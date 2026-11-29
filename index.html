@@ -262,8 +262,8 @@ function drawWeight(){
  const dateObj=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
  const dayKey=d=>d.toISOString().slice(0,10);
  const today=dateObj(iso(new Date()));
- let start;
- if(weightPeriod==='days'){start=new Date(today);start.setUTCDate(start.getUTCDate()-29);plotted=entries.filter(([date])=>date>=dayKey(start)&&date<=dayKey(today)).map(([date,kg])=>({date,label:date.slice(8,10)+'.'+date.slice(5,7),value:Number(kg),count:1}));}
+ let start,periodEntries=[];
+ if(weightPeriod==='days'){start=new Date(today);start.setUTCDate(start.getUTCDate()-29);periodEntries=entries.filter(([date])=>date>=dayKey(start)&&date<=dayKey(today));plotted=periodEntries.map(([date,kg])=>({date,label:date.slice(8,10)+'.'+date.slice(5,7),value:Number(kg),count:1}));}
  else{
   const groups=new Map();
   if(weightPeriod==='weeks'){
@@ -277,7 +277,8 @@ function drawWeight(){
    for(let i=0;i<2;i++){const d=new Date(Date.UTC(today.getUTCFullYear()-1+i,0,1));const key=String(d.getUTCFullYear());groups.set(key,{date:key,label:key,sum:0,count:0,value:null});}
   }
   const startKey=dayKey(start),endKey=dayKey(today);
-  entries.filter(([date])=>date>=startKey&&date<=endKey).forEach(([date,kg])=>{
+  periodEntries=entries.filter(([date])=>date>=startKey&&date<=endKey);
+  periodEntries.forEach(([date,kg])=>{
    const d=dateObj(date);let key;
    if(weightPeriod==='weeks'){const bucket=new Date(d);bucket.setUTCDate(bucket.getUTCDate()-((bucket.getUTCDay()+6)%7));key=dayKey(bucket);}
    else if(weightPeriod==='months')key=dayKey(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)));
@@ -297,7 +298,7 @@ function drawWeight(){
  plotted.forEach((p,i)=>{if(!Number.isFinite(p.value)){flushSegment();return}const pt=[x(i),y(p.value)];segment.push(pt);const circle=el('circle',{cx:pt[0],cy:pt[1],r:plotted.length<=14?4:3.5,fill:'#fff',stroke:'#389c83','stroke-width':2,style:'cursor:pointer'});circle.setAttribute('tabindex','0');circle.setAttribute('role','button');circle.setAttribute('aria-label',p.label+': '+p.value.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:2})+' kg');const exact=p.value.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:2})+' kg';const detail=()=>{$('weightPointDetail').textContent=(p.date.length===10?parse(p.date).toLocaleDateString('de-DE'):p.label)+' · '+exact+(p.count>1?' · Durchschnitt aus '+p.count+' Messungen':'');};circle.addEventListener('click',detail);circle.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail()}});const title=el('title',{},p.label+': '+exact+(p.count>1?' · '+p.count+' Messungen':''));});flushSegment();
  const labelIdx=[...new Set([0,Math.round((plotted.length-1)/2),plotted.length-1])];
  labelIdx.forEach(i=>{if(plotted[i])el('text',{x:x(i),y:H-9,'text-anchor':i===0?'start':i===plotted.length-1?'end':'middle',fill:'#778a82','font-size':10},plotted[i].label)});
- const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:NaN,change=vals.length>1?vals[vals.length-1]-vals[0]:0,changeText=(change>0?'+':'')+change.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' kg';
+ const avg=periodEntries.length?periodEntries.reduce((sum,[,kg])=>sum+Number(kg),0)/periodEntries.length:NaN,change=vals.length>1?vals[vals.length-1]-vals[0]:0,changeText=(change>0?'+':'')+change.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' kg';
  const periodText={days:'letzte 30 Tage',weeks:'letzte 12 Wochen',months:'letzte 6 Monate',years:'letzte 2 Jahre'}[weightPeriod];
  const goalText=goal?goal.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' kg':'Nicht festgelegt';
  note.innerHTML='<div class="weight-stat-row"><span>Zeitraum</span><strong>'+periodText+'</strong></div><div class="weight-stat-row"><span>Durchschnitt</span><strong>'+avg.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' kg</strong></div><div class="weight-stat-row"><span>Veränderung</span><strong>'+changeText+'</strong></div><div class="weight-stat-row"><span>Zielgewicht</span><strong>'+goalText+'</strong></div>';
