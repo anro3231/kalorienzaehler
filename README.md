@@ -8,6 +8,7 @@ Kalorienzähler für iPhone über GitHub Pages.
 - Lokale Sicherung und Wiederherstellung
 - Garmin Connect: Tageswerte per Knopfdruck abrufen
 - Anzeige von aktiven Kalorien, Ruhekalorien, Gesamtverbrauch und Kalorienbilanz
+- Gewichtsmenü mit Verlauf, Zielgewicht und lokalem Apple-Health-XML-Import
 
 App: https://anro3231.github.io/kalorienzaehler/
 
@@ -30,3 +31,13 @@ Weder den Garmin-Schlüssel noch das Zugriffspasswort in GitHub, in den Quellcod
 Die Funktion verwendet Garmins Personal API, holt für das ausgewählte Datum `totalKilocalories`, `activeKilocalories` und `bmrKilocalories` und gibt nur diese Tageswerte an die App zurück.
 
 Garmin-Personal-API-Schlüssel laufen entsprechend der bei Garmin gewählten Laufzeit ab. Bei Ablauf muss ein neuer Schlüssel in den Supabase Secrets hinterlegt werden.
+
+## Gewicht aus Apple Health importieren
+
+1. Auf dem iPhone die App **Health** öffnen.
+2. Auf das Profilbild bzw. die Initialen tippen und **Alle Gesundheitsdaten exportieren** wählen.
+3. Das Export-Archiv in der Dateien-App sichern und entpacken.
+4. In der Kalorien-App unten **Gewicht** öffnen und die Datei `export.xml` auswählen.
+5. Unter **Gewichtsziel festlegen** das gewünschte Ziel in kg speichern.
+
+Es werden ausschließlich Körpergewicht-Messungen (`Body Mass`) verarbeitet. Mehrere Messungen am selben Kalendertag werden gemittelt. Die Auswertung erfolgt direkt im Browser; die importierten Werte werden lokal auf dem Gerät gespeichert und in der App-Sicherung mitgeführt. Ein automatischer Live-Zugriff auf Apple Health ist in einer GitHub-Pages-Web-App nicht möglich.
