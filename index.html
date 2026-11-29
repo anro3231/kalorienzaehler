@@ -153,7 +153,7 @@ function drawAverages(containerId,kind){
   const value=document.createElement('strong');
   value.textContent=avg===null?'–':(kind==='burn'&&avg>0?'+':'')+fmt(avg)+' kcal';
   if(avg!==null)value.className=kind==='intake'?(avg>Number(state.goal)?'bad':'good'):(avg>0?'bad':avg<0?'good':'');
-  const note=document.createElement('small');note.textContent=kind==='burn'?(vals.length+' Garmin-Tage · Aufnahme − Verbrauch'):'pro Tag';
+  const note=document.createElement('small');note.textContent=kind==='burn'?(vals.length+' Garmin-Tage'):'pro Tag';
   const right=document.createElement('span');right.style.display='flex';right.style.flexDirection='column';right.style.alignItems='flex-end';right.style.gap='2px';right.append(value,note);
   row.append(label,right);container.append(row);
  });
