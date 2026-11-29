@@ -259,18 +259,24 @@ function drawWeight(){
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-label','Gewichtsverlauf in Kilogramm');
  if(!entries.length){note.textContent='Noch keine Gewichtsdaten importiert.';return}
  const dateObj=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
- const isoWeek=d=>{const x=new Date(d);x.setUTCHours(0,0,0,0);x.setUTCDate(x.getUTCDate()+4-(x.getUTCDay()||7));const y=x.getUTCFullYear(),yearStart=new Date(Date.UTC(y,0,1));return {year:y,week:Math.ceil((((x-yearStart)/86400000)+1)/7)}};
- let plotted=[];
- if(weightPeriod==='days')plotted=entries.slice(-30).map(([date,kg])=>({date,label:date.slice(8,10)+'.'+date.slice(5,7),value:Number(kg),count:1}));
+ const dayKey=d=>d.toISOString().slice(0,10);
+ const today=dateObj(iso(new Date()));
+ let start;
+ if(weightPeriod==='days'){start=new Date(today);start.setUTCDate(start.getUTCDate()-29);plotted=entries.filter(([date])=>date>=dayKey(start)&&date<=dayKey(today)).map(([date,kg])=>({date,label:date.slice(8,10)+'.'+date.slice(5,7),value:Number(kg),count:1}));}
  else{
   const groups=new Map();
-  entries.forEach(([date,kg])=>{const d=dateObj(date);let key,label;
-   if(weightPeriod==='weeks'){const w=isoWeek(d);key=w.year+'-W'+String(w.week).padStart(2,'0');label='KW '+w.week}
-   else if(weightPeriod==='months'){key=date.slice(0,7);label=d.toLocaleDateString('de-DE',{month:'short',year:'2-digit',timeZone:'UTC'})}
-   else{key=date.slice(0,4);label=key}
+  if(weightPeriod==='weeks'){start=new Date(today);const weekday=(start.getUTCDay()+6)%7;start.setUTCDate(start.getUTCDate()-weekday-11*7);}
+  else if(weightPeriod==='months'){start=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth()-5,1));}
+  else{start=new Date(Date.UTC(today.getUTCFullYear()-1,0,1));}
+  const startKey=dayKey(start),endKey=dayKey(today);
+  entries.filter(([date])=>date>=startKey&&date<=endKey).forEach(([date,kg])=>{
+   const d=dateObj(date);let key,label;
+   if(weightPeriod==='weeks'){const bucket=new Date(d);bucket.setUTCDate(bucket.getUTCDate()-((bucket.getUTCDay()+6)%7));key=dayKey(bucket);const thursday=new Date(bucket);thursday.setUTCDate(thursday.getUTCDate()+3);const year=thursday.getUTCFullYear();const jan4=new Date(Date.UTC(year,0,4));const firstMonday=new Date(jan4);firstMonday.setUTCDate(jan4.getUTCDate()-((jan4.getUTCDay()+6)%7));const week=Math.round((bucket-firstMonday)/604800000)+1;label='KW '+week;}
+   else if(weightPeriod==='months'){key=date.slice(0,7);label=d.toLocaleDateString('de-DE',{month:'short',year:'2-digit',timeZone:'UTC'});}
+   else{key=date.slice(0,4);label=key;}
    if(!groups.has(key))groups.set(key,{date:key,label,sum:0,count:0});const g=groups.get(key);g.sum+=Number(kg);g.count++;
   });
-  plotted=[...groups.values()].map(g=>({...g,value:g.sum/g.count})).slice(weightPeriod==='weeks'?-12:weightPeriod==='months'?-12:0);
+  plotted=[...groups.values()].map(g=>({...g,value:g.sum/g.count}));
  }
  const vals=plotted.map(p=>p.value),all=[...vals,...(goal?[goal]:[])],rawMin=Math.min(...all),rawMax=Math.max(...all),pad=Math.max(.35,(rawMax-rawMin)*.18),min=rawMin-pad,max=rawMax+pad,range=Math.max(.5,max-min);
  const x=i=>L+(plotted.length<2?(W-L-R)/2:i*(W-L-R)/(plotted.length-1)),y=v=>T+(max-v)/range*(H-T-B);
