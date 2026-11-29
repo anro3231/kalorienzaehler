@@ -213,7 +213,7 @@ function drawWeight(){
  $('currentWeight').textContent=latest?Number(latest[1]).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}):'–';
  $('weightCount').textContent=entries.length+' Tage';
  $('weightGoalLabel').textContent=goal?goal.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' kg':'Noch nicht festgelegt';
- $('weightGoalInput').value=goal?String(goal).replace('.',','):'';
+ $('weightGoalInput').value=goal?String(goal):'';
  if(latest&&goal){const diff=Number(latest[1])-goal;$('weightTrend').textContent=(diff>0?diff.toLocaleString('de-DE',{maximumFractionDigits:1})+' kg bis zum Ziel':diff<0?Math.abs(diff).toLocaleString('de-DE',{maximumFractionDigits:1})+' kg unter deinem Ziel':'Ziel erreicht')+' · zuletzt '+parse(latest[0]).toLocaleDateString('de-DE');}
  else if(latest&&first){const diff=Number(latest[1])-Number(first[1]);$('weightTrend').textContent=(diff>0?'+':'')+diff.toLocaleString('de-DE',{maximumFractionDigits:1})+' kg seit '+parse(first[0]).toLocaleDateString('de-DE');}
  else $('weightTrend').textContent=entries.length?'Gewichtsdaten geladen.':'Importiere deine Apple-Health-Daten, um den Verlauf zu sehen.';
