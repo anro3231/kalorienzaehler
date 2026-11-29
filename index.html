@@ -208,7 +208,7 @@ function setChartTab(which){const intake=which==='intake';$('intakePanel').class
 $('showIntakeChart').onclick=()=>setChartTab('intake');$('showBurnChart').onclick=()=>setChartTab('burn');
 
 function drawWeight(){
- const entries=Object.entries(state.weights||{}).filter(([date,kg])=>/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&Number.isFinite(Number(kg))&&Number(kg)>0).sort((a,b)=>a[0].localeCompare(b[0]));
+ const entries=Object.entries(state.weights||{}).filter(([date,kg])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Number(kg))&&Number(kg)>0).sort((a,b)=>a[0].localeCompare(b[0]));
  const latest=entries[entries.length-1],first=entries[0],goal=Number(state.weightGoal)||0;
  $('currentWeight').textContent=latest?Number(latest[1]).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}):'–';
  $('weightCount').textContent=entries.length+' Tage';
@@ -237,7 +237,7 @@ $('healthExportFile').onchange=async e=>{
   const xml=new DOMParser().parseFromString(await file.text(),'application/xml');if(xml.querySelector('parsererror'))throw Error('Die XML-Datei konnte nicht gelesen werden.');
   const records=xml.querySelectorAll('Record[type="HKQuantityTypeIdentifierBodyMass"]');if(!records.length)throw Error('Keine Körpergewicht-Messungen gefunden. Bitte den vollständigen Apple-Health-Export (export.xml) wählen.');
   const grouped={};let count=0;
-  records.forEach(r=>{const raw=Number(r.getAttribute('value')),unit=(r.getAttribute('unit')||'kg').toLowerCase(),date=(r.getAttribute('startDate')||'').slice(0,10);if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!Number.isFinite(raw)||raw<=0)return;const kg=unit==='lb'||unit==='lbs'?raw*0.45359237:unit==='g'?raw/1000:raw;if(kg<20||kg>500)return;(grouped[date]??=[]).push(kg);count++});
+  records.forEach(r=>{const raw=Number(r.getAttribute('value')),unit=(r.getAttribute('unit')||'kg').toLowerCase(),date=(r.getAttribute('startDate')||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(raw)||raw<=0)return;const kg=unit==='lb'||unit==='lbs'?raw*0.45359237:unit==='g'?raw/1000:raw;if(kg<20||kg>500)return;(grouped[date]??=[]).push(kg);count++});
   if(!count)throw Error('Es wurden keine gültigen Gewichtswerte erkannt.');
   Object.entries(grouped).forEach(([date,values])=>{state.weights[date]=Math.round(values.reduce((a,b)=>a+b,0)/values.length*100)/100});
   save();drawWeight();status.textContent=count+' Messungen aus Apple Health importiert und auf '+Object.keys(grouped).length+' Tage zusammengefasst.';
