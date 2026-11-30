@@ -135,6 +135,7 @@ button.active{background:#dcefe4;color:#1e6a50}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 
 /* Apple-Health-inspirierte Gewichtsansicht */
+#weight > .card:first-child{display:none}
 #weight .weight-history-card{padding:22px 18px 18px;border:0;border-radius:26px;box-shadow:none;background:#fff}
 #weight .weight-chart-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 16px}
 #weight .weight-chart-title{font-size:21px;font-weight:750;letter-spacing:-.55px;color:#111}
@@ -365,7 +366,7 @@ function drawWeight(){
   });
   plotted=[...groups.values()];
  }
- const vals=plotted.map(p=>p.value).filter(Number.isFinite);if(!vals.length){note.innerHTML='<div class="weight-stat-row"><span>Zeitraum</span><strong>'+({days:'letzte 30 Tage',weeks:'letzte 12 Wochen',months:'letzter Monat',halfyears:'letzte 6 Monate',years:'dieses Jahr'}[weightPeriod])+'</strong></div><div class="weight-stat-row"><span>Durchschnitt</span><strong>–</strong></div><div class="weight-stat-row"><span>Veränderung</span><strong>–</strong></div><div class="weight-stat-row"><span>Zielgewicht</span><strong>'+(goal?goal.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' kg':'–')+'</strong></div>';return}const all=[...vals,...(goal?[goal]:[])],rawMin=Math.min(...all),rawMax=Math.max(...all),pad=Math.max(.35,(rawMax-rawMin)*.18),min=rawMin-pad,max=rawMax+pad,range=Math.max(.5,max-min);
+ const vals=plotted.map(p=>p.value).filter(Number.isFinite);if(!vals.length){$('weightAverage').textContent='–';$('weightDateRange').textContent='Keine Messungen in diesem Zeitraum';note.innerHTML='<div class="weight-stat-row"><span>Zeitraum</span><strong>'+({days:'letzte 30 Tage',weeks:'letzte 12 Wochen',months:'letzter Monat',halfyears:'letzte 6 Monate',years:'dieses Jahr'}[weightPeriod])+'</strong></div><div class="weight-stat-row"><span>Durchschnitt</span><strong>–</strong></div><div class="weight-stat-row"><span>Veränderung</span><strong>–</strong></div><div class="weight-stat-row"><span>Zielgewicht</span><strong>'+(goal?goal.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' kg':'–')+'</strong></div>';return}const all=[...vals,...(goal?[goal]:[])],rawMin=Math.min(...all),rawMax=Math.max(...all),pad=Math.max(.35,(rawMax-rawMin)*.18),min=rawMin-pad,max=rawMax+pad,range=Math.max(.5,max-min);
  const x=i=>L+(plotted.length<2?(W-L-R)/2:i*(W-L-R)/(plotted.length-1)),y=v=>T+(max-v)/range*(H-T-B);
  [0,1,2,3].forEach(i=>{const v=max-range*i/3,yy=y(v);el('line',{x1:L,y1:yy,x2:W-R,y2:yy,stroke:'#e8efeb','stroke-width':1});el('text',{x:L-7,y:yy+3,'text-anchor':'end',fill:'#87978f','font-size':10},v.toFixed(1).replace('.',','))});
  if(goal>=min&&goal<=max){el('line',{x1:L,y1:y(goal),x2:W-R,y2:y(goal),stroke:'#9385c5','stroke-width':1.5,'stroke-dasharray':'4 4'});el('text',{x:W-R-1,y:y(goal)-5,'text-anchor':'end',fill:'#887ab8','font-size':9},'Ziel '+goal.toFixed(1).replace('.',','))}
