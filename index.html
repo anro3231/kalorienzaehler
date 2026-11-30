@@ -350,7 +350,7 @@ function drawWeight(){
   }else if(weightPeriod==='months'||weightPeriod==='halfyears'){
    const span=weightPeriod==='halfyears'?6:1;
    start=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth()-(span-1),1));
-   for(let i=0;i<span;i++){const d=new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+i,1));const key=dayKey(d);groups.set(key,{date:key,label:d.toLocaleDateString('de-DE',{month:'short',year:'2-digit',timeZone:'UTC'}),sum:0,count:0,value:null});}
+   if(weightPeriod==='months'){for(let d=new Date(start);d<=today;d.setUTCDate(d.getUTCDate()+1)){const copy=new Date(d),key=dayKey(copy);groups.set(key,{date:key,label:String(copy.getUTCDate()),sum:0,count:0,value:null});}}else{for(let i=0;i<span;i++){const d=new Date(Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+i,1));const key=dayKey(d);groups.set(key,{date:key,label:d.toLocaleDateString('de-DE',{month:'short',year:'2-digit',timeZone:'UTC'}),sum:0,count:0,value:null});}}
   }else{
    start=new Date(Date.UTC(today.getUTCFullYear(),0,1));
    for(let i=0;i<1;i++){const d=new Date(Date.UTC(today.getUTCFullYear()+i,0,1));const key=String(d.getUTCFullYear());groups.set(key,{date:key,label:key,sum:0,count:0,value:null});}
@@ -360,7 +360,7 @@ function drawWeight(){
   periodEntries.forEach(([date,kg])=>{
    const d=dateObj(date);let key;
    if(weightPeriod==='weeks'){const bucket=new Date(d);bucket.setUTCDate(bucket.getUTCDate()-((bucket.getUTCDay()+6)%7));key=dayKey(bucket);}
-   else if(weightPeriod==='months'||weightPeriod==='halfyears')key=dayKey(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)));
+   else if(weightPeriod==='months')key=date;else if(weightPeriod==='halfyears')key=dayKey(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)));
    else key=date.slice(0,4);
    const g=groups.get(key);if(g){g.sum+=Number(kg);g.count++;g.value=g.sum/g.count;}
   });
