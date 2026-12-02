@@ -380,7 +380,7 @@ async function syncGarminWeight(){
 }
 
 function drawWeight(){
- const entries=Object.entries(state.weights||{}).filter(([d,v])=>/^\\d{4}-\\d{2}-\\d{2}$/.test(d)&&Number.isFinite(Number(v))&&Number(v)>0).sort((a,b)=>a[0].localeCompare(b[0]));
+ const entries=Object.entries(state.weights||{}).filter(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Number(v))&&Number(v)>0).sort((a,b)=>a[0].localeCompare(b[0]));
  const latest=entries.at(-1),first=entries[0],goal=Number(state.weightGoal)||0;
  $('measurementCount').textContent=entries.length+' gespeichert';
  const recent=entries.slice().reverse(),button=$('showMoreWeights'),visible=button.dataset.expanded==='true'?recent:recent.slice(0,10);
@@ -392,7 +392,6 @@ function drawWeight(){
  $('homeWeightGoal').textContent=goal?fmtWeight(goal)+' kg':'Noch nicht festgelegt';$('weightGoalLabel').textContent=goal?fmtWeight(goal)+' kg':'Noch nicht festgelegt';
  $('homeWeightTrend').textContent=latest&&goal?fmtWeight(Math.abs(Number(latest[1])-goal))+' kg bis zum Ziel':'';
  $('weightGoalInput').value=goal||'';$('weightMinInput').value=state.weightMin||80;
- $('weightTrend').textContent=latest&&first?fmtWeight(Number(latest[1])-Number(first[1]))+' kg seit '+parse(first[0]).toLocaleDateString('de-DE'):'';
  const fill=$('weightProgress');fill.style.width=goal&&latest&&first&&Number(first[1])!==goal?Math.max(0,Math.min(100,(Number(latest[1])-Number(first[1]))/(goal-Number(first[1]))*100))+'%':'0%';
  const svg=$('weightChart'),note=$('weightChartNote');svg.replaceChildren();
  document.querySelectorAll('[data-weight-period]').forEach(x=>{const on=x.dataset.weightPeriod===weightPeriod;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on))});
