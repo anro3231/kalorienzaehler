@@ -408,8 +408,8 @@ function drawWeight(){
  const dateObj=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
  const dayKey=d=>d.toISOString().slice(0,10);
  const today=dateObj(iso(new Date()));
- let start,periodEntries=[];
- if(weightPeriod==='days'||weightPeriod==='month'){start=new Date(today);start.setUTCDate(start.getUTCDate()-(weightPeriod==='days'?29:29));periodEntries=entries.filter(([date])=>date>=dayKey(start)&&date<=dayKey(today));plotted=periodEntries.map(([date,kg])=>({date,label:date.slice(8,10)+'.'+date.slice(5,7),value:Number(kg),count:1}));}
+ let start,periodEntries=[],plotted=[];
+ if(weightPeriod==='days'){start=new Date(today);start.setUTCDate(start.getUTCDate()-(weightPeriod==='days'?29:29));periodEntries=entries.filter(([date])=>date>=dayKey(start)&&date<=dayKey(today));plotted=periodEntries.map(([date,kg])=>({date,label:date.slice(8,10)+'.'+date.slice(5,7),value:Number(kg),count:1}));}
  else{
   const groups=new Map();
   if(weightPeriod==='weeks'){
