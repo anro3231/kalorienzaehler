@@ -242,6 +242,18 @@ function draw(){drawHabits();$('date').value=chosen;$('goal').value=state.goal;c
 function dateRangeLabel(days){return parse(days[0]).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})+' – '+parse(days[days.length-1]).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})}
 function drawAverages(containerId,kind){
  const container=$(containerId);container.replaceChildren();
+ const today=iso(new Date()),elapsedDays=weekDaysForOffset().filter(date=>date<=today);
+ const weeklyValues=kind==='intake'
+  ?elapsedDays.map(sum)
+  :elapsedDays.filter(date=>day(date).garmin&&Number.isFinite(Number(day(date).garmin.totalKilocalories))).map(date=>Number(day(date).garmin.totalKilocalories));
+ const weeklyAverage=weeklyValues.length?weeklyValues.reduce((a,b)=>a+b,0)/weeklyValues.length:null;
+ const weeklyRow=document.createElement('div');weeklyRow.className='average-row';
+ const weeklyLabel=document.createElement('span');weeklyLabel.textContent='Durchschnitt ausgewählte Woche';
+ const weeklyValue=document.createElement('strong');weeklyValue.textContent=weeklyAverage===null?'–':fmt(weeklyAverage)+' kcal';
+ if(weeklyAverage!==null)weeklyValue.className=kind==='intake'?(weeklyAverage>Number(state.goal)?'bad':'good'):'';
+ const weeklyNote=document.createElement('small');weeklyNote.textContent=kind==='intake'?elapsedDays.length+' vergangene Tage':weeklyValues.length+' Garmin-Tage';
+ const weeklyRight=document.createElement('span');weeklyRight.style.display='flex';weeklyRight.style.flexDirection='column';weeklyRight.style.alignItems='flex-end';weeklyRight.style.gap='2px';weeklyRight.append(weeklyValue,weeklyNote);
+ weeklyRow.append(weeklyLabel,weeklyRight);container.append(weeklyRow);
  [7,14,30].forEach(count=>{
   const dates=[];const end=parse(iso(new Date()));
   for(let i=count-1;i>=0;i--){const d=new Date(end);d.setDate(end.getDate()-i);dates.push(iso(d))}
