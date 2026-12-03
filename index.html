@@ -197,9 +197,9 @@ let garminForegroundLoads=0;function beginGarminLoading(message='Garmin-Daten we
 function getGarminPassword(){try{return localStorage.getItem(GARMIN_PASSWORD_KEY)||''}catch{return ''}}
 function clearGarminPassword(){try{localStorage.removeItem(GARMIN_PASSWORD_KEY)}catch{}$('garminPasswordStatus').textContent='Kein Garmin-Passwort gespeichert.'}
 async function syncGarminDays(days,status=$('garminStatus'),button=$('garminSync'),background=false){
- if(!background)beginGarminLoading('Garmin-Daten werden geladen …');
  let password=getGarminPassword();
  if(!password){password=prompt('Bitte deinen Garmin-App-Zugriffscode eingeben. Er wird auf diesem Gerät im Browser gespeichert, damit du ihn künftig nicht erneut eingeben musst:');if(password===null||!password.trim())return;password=password.trim();try{localStorage.setItem(GARMIN_PASSWORD_KEY,password);$('garminPasswordStatus').textContent='Garmin-Passwort ist auf diesem Gerät gespeichert.'}catch{$('garminPasswordStatus').textContent='Speichern nicht möglich – du musst das Passwort erneut eingeben.'}}
+ if(!background)beginGarminLoading('Garmin-Daten werden geladen …');
  if(button){button.disabled=true;button.textContent='Lade ALLE Garmin-Daten …'}status.textContent=days.length===1?'Aktualisiere Garmin-Daten für heute …':'Aktualisiere alle '+days.length+' Tage …';
  let updated=0,unchanged=0,missing=0,errors=[];
  try{
