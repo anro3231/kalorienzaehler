@@ -193,7 +193,7 @@ function renderGarmin(){
 }
 const GARMIN_PASSWORD_KEY='kalorien-garmin-app-password';
 
-let garminForegroundLoads=0;function beginGarminLoading(message='Garmin-Daten werden geladen …'){garminForegroundLoads++;$('garminLoadingText').textContent=message;$('garminLoadingOverlay').classList.remove('hidden')}function endGarminLoading(){garminForegroundLoads=Math.max(0,garminForegroundLoads-1);if(!garminForegroundLoads)$('garminLoadingOverlay').classList.add('hidden')}
+let garminForegroundLoads=0;function beginGarminLoading(message='Garmin-Daten werden geladen …'){garminForegroundLoads++;$('garminLoadingText').textContent=message;$('garminLoadingOverlay').classList.remove('hidden');document.querySelector('main').inert=true}function endGarminLoading(){garminForegroundLoads=Math.max(0,garminForegroundLoads-1);if(!garminForegroundLoads){$('garminLoadingOverlay').classList.add('hidden');document.querySelector('main').inert=false}}
 function getGarminPassword(){try{return localStorage.getItem(GARMIN_PASSWORD_KEY)||''}catch{return ''}}
 function clearGarminPassword(){try{localStorage.removeItem(GARMIN_PASSWORD_KEY)}catch{}$('garminPasswordStatus').textContent='Kein Garmin-Passwort gespeichert.'}
 async function syncGarminDays(days,status=$('garminStatus'),button=$('garminSync'),background=false){
