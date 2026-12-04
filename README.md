@@ -19,7 +19,7 @@ Die persönlichen Essensdaten und abgerufenen Garmin-Tageswerte werden lokal im 
 Die App verwendet eine Supabase Edge Function. Der Garmin-Personal-API-Schlüssel wird ausschließlich serverseitig als Secret gespeichert und ist nicht Teil dieses GitHub-Repositories.
 
 Supabase-Projekt: `qqimqcfqxdmhnvzthhvc`
-Edge Function: `garmin-daily-calories`
+Edge Function: `garmin-sync`
 
 Im Supabase-Dashboard unter **Edge Functions → Secrets** zwei Secrets anlegen:
 
@@ -28,7 +28,7 @@ Im Supabase-Dashboard unter **Edge Functions → Secrets** zwei Secrets anlegen:
 
 Weder den Garmin-Schlüssel noch das Zugriffspasswort in GitHub, in den Quellcode oder in öffentliche Nachrichten kopieren. Das Zugriffspasswort wird beim Abruf in der App abgefragt und nicht gespeichert.
 
-Die Funktion verwendet Garmins Personal API, holt für das ausgewählte Datum `totalKilocalories`, `activeKilocalories` und `bmrKilocalories` und gibt nur diese Tageswerte an die App zurück.
+Die Funktion tauscht den Personal API Key serverseitig gegen ein 24-Stunden-Bearer-Token und lädt Tageskalorien (`totalKilocalories`, `activeKilocalories`, `bmrKilocalories`), Gewichtsmessungen sowie Sportaktivitäten. Die App speichert die importierten Werte lokal. Die Synchronisation wird in **Mehr → Garmin Connect** gestartet; Gewicht kann zusätzlich unter **Gewicht → Garmin Connect** aktualisiert werden. Die Sporteinheiten erscheinen in **Statistik → Sport** und auf der Startseite. Das App-Passwort wird nur im Arbeitsspeicher der aktuellen Sitzung gehalten und kann über „Passwort löschen“ verworfen werden.
 
 Garmin-Personal-API-Schlüssel laufen entsprechend der bei Garmin gewählten Laufzeit ab. Bei Ablauf muss ein neuer Schlüssel in den Supabase Secrets hinterlegt werden.
 
