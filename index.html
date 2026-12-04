@@ -184,51 +184,14 @@ const defaultHabits=[{id:'softdrink',name:'Kein Softdrink',enabled:true},{id:'sw
 function cleanHabitConfig(raw){const seen=new Set();const out=[];for(const h of Array.isArray(raw)?raw:defaultHabits){if(!h||typeof h.id!=='string'||!(/^[a-z0-9_-]{1,40}$/i).test(h.id)||seen.has(h.id))continue;const name=String(h.name||'').trim().slice(0,45);if(!name)continue;out.push({id:h.id,name,enabled:h.enabled!==false});seen.add(h.id);if(out.length>=12)break}return out}
 state.habitConfig=cleanHabitConfig(state.habitConfig);
 const visibleHabits=()=>state.habitConfig.filter(h=>h.enabled);
-const $=id=>document.getElementById(id);const fmt=n=>Math.round(n).toLocaleString('de-DE');try{localStorage.removeItem('kalorien-garmin-app-password');localStorage.removeItem('kalorien-garmin-sport-cache')}catch{}
-const GARMIN_FUNCTION='https://qqimqcfqxdmhnvzthhvc.supabase.co/functions/v1/garmin-daily-calories';
-function renderGarmin(){
- const saved=day(chosen).garmin;
- $('garminDate').textContent=chosen;
- if(!saved){$('garminStatus').textContent='Noch keine Garmin-Daten für diesen Tag geladen.';return}
- $('garminStatus').textContent='Zuletzt abgerufen: '+new Date(saved.updatedAt).toLocaleString('de-DE');
-}
-const GARMIN_PASSWORD_KEY='kalorien-garmin-app-password';
-
-let garminForegroundLoads=0;function beginGarminLoading(){garminForegroundLoads++;$('headerGarminSpinner').classList.remove('hidden')}function endGarminLoading(){garminForegroundLoads=Math.max(0,garminForegroundLoads-1);if(!garminForegroundLoads)$('headerGarminSpinner').classList.add('hidden')}
-function getGarminPassword(){try{return localStorage.getItem(GARMIN_PASSWORD_KEY)||''}catch{return ''}}
-function clearGarminPassword(){try{localStorage.removeItem(GARMIN_PASSWORD_KEY)}catch{}$('garminPasswordStatus').textContent='Kein Garmin-Passwort gespeichert.'}
-async function syncGarminDays(days,status=$('garminStatus'),button=$('garminSync'),background=false){
- let password=getGarminPassword();
- if(!password){password=prompt('Bitte deinen Garmin-App-Zugriffscode eingeben. Er wird auf diesem Gerät im Browser gespeichert, damit du ihn künftig nicht erneut eingeben musst:');if(password===null||!password.trim())return;password=password.trim();try{localStorage.setItem(GARMIN_PASSWORD_KEY,password);$('garminPasswordStatus').textContent='Garmin-Passwort ist auf diesem Gerät gespeichert.'}catch{$('garminPasswordStatus').textContent='Speichern nicht möglich – du musst das Passwort erneut eingeben.'}}
- if(!background)beginGarminLoading('Garmin-Daten werden geladen …');
- if(button){button.disabled=true;button.textContent='Lade ALLE Garmin-Daten …'}status.textContent=days.length===1?'Aktualisiere Garmin-Daten für heute …':'Aktualisiere alle '+days.length+' Tage …';
- let updated=0,unchanged=0,missing=0,errors=[];
- try{
-  for(let i=0;i<days.length;i++){
-   const dateKey=days[i];
-   try{
-    const response=await fetch(GARMIN_FUNCTION,{method:'POST',headers:{'Content-Type':'application/json','X-App-Password':password},body:JSON.stringify({date:dateKey})});
-    const result=await response.json();
-    if(!response.ok){if(response.status===401||response.status===403){clearGarminPassword();throw new Error('Das gespeicherte Passwort wurde abgelehnt. Bitte erneut synchronisieren und den richtigen Zugriffscode eingeben.')}throw new Error(result.error||'Abruf fehlgeschlagen')}
-    if(result.noData){missing++;continue}
-    const next={activeKilocalories:result.activeKilocalories,restingKilocalories:result.restingKilocalories,totalKilocalories:result.totalKilocalories,updatedAt:result.updatedAt};
-    const previous=day(dateKey).garmin;
-    if(!previous||['activeKilocalories','restingKilocalories','totalKilocalories'].some(k=>Number(previous[k])!==Number(next[k]))){state.days[dateKey]={...day(dateKey),garmin:next};updated++}else unchanged++;
-   }catch(error){errors.push(dateKey+': '+(error.message||'Fehler'));if(/Passwort wurde abgelehnt/.test(error.message||''))throw error}
-   status.textContent='Garmin-Woche: '+(i+1)+' von '+days.length+' Tagen geprüft …';
-  }
-  save();draw();if(!$('history').classList.contains('hidden'))history();
-  status.textContent=errors.length?'Fehler: '+errors.join('; '):'';
-  return {updated,unchanged,missing,errors};
- }catch(error){status.textContent=error.message||'Garmin-Abruf fehlgeschlagen.';return {updated,unchanged,missing,errors:[error.message||'Garmin-Abruf fehlgeschlagen.']}}
- finally{if(button){button.disabled=false;button.textContent='↻ Garmin-Daten abrufen'}if(!background)endGarminLoading()}
-}
-async function syncGarmin(){const anchor=parse(chosen),monday=new Date(anchor);monday.setDate(anchor.getDate()-((anchor.getDay()+6)%7));const days=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return iso(d)});return syncGarminDays(days)}
-async function syncGarminToday(){if(!getGarminPassword())return;return syncGarminDays([iso(new Date())],$('garminStatus'),null)}
-async function syncGarminWeek(){const days=weekDaysForOffset(weekOffset);await syncGarminDays(days,$('garminWeekSyncStatus'),null);await loadSportActivities(true)}
-async function syncAllGarmin(){const button=$('garminSync');button.disabled=true;button.innerHTML='<span class="garmin-spin-icon">↻</span> ALLE Garmin-Daten werden aktualisiert …';const dates=Object.keys(state.days||{}).filter(d=>/^\\d{4}-\\d{2}-\\d{2}$/.test(d)&&(state.days[d]?.garmin||labels.some(k=>state.days[d]?.[k]!==undefined)));const all=[...new Set([...dates,iso(new Date())])].sort();try{const sync=await syncGarminDays(all,$('garminStatus'),null,true);if(sync?.errors?.length)throw new Error(sync.errors.slice(0,5).join('; '));const startDate=dates[0]||iso(new Date()),endDate=iso(new Date()),password=getGarminPassword();if(password){const response=await fetch(GARMIN_FUNCTION,{method:'POST',headers:{'Content-Type':'application/json','X-App-Password':password},body:JSON.stringify({action:'activities',date:startDate,startDate,endDate})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Garmin-Aktivitäten konnten nicht geladen werden.');if(Array.isArray(result.activities)){sportCache[startDate]=result.activities;saveSportCache();if(!$('sportPanel').classList.contains('hidden'))renderSportActivities(weekDaysForOffset(weekOffset));}}$('garminStatus').textContent='Garmin-Daten vollständig abgeglichen.'}catch(error){$('garminStatus').textContent='Garmin-Synchronisierung unvollständig: '+(error.message||'Unbekannter Fehler')}finally{button.disabled=false;button.innerHTML='↻ ALLE Garmin Daten aktualisieren'}}
-$('garminForget').addEventListener('click',()=>{clearGarminPassword();alert('Das lokal gespeicherte Garmin-Passwort wurde gelöscht.')});
-$('garminSync').addEventListener('click',syncAllGarmin);$('garminQuickSync').addEventListener('click',syncGarminToday);$('burnWeekSync').addEventListener('click',syncGarminWeek);$('sportWeekSync').addEventListener('click',syncGarminWeek);function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}function parse(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)}const todayKey=iso(new Date());const latestLoggedDate=Object.keys(state.days).filter(k=>/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(k)&&k<=todayKey&&labels.some(meal=>Number(state.days[k]?.[meal])>0)).sort().pop();let chosen=todayKey,period=7;function save(){localStorage.setItem(KEY,JSON.stringify(state))}function day(s){return state.days[s]||{}}function sum(s){return labels.reduce((n,k)=>n+(Number(day(s)[k])||0),0)}function drawHabits(){
+const $=id=>document.getElementById(id);const fmt=n=>Math.round(n).toLocaleString('de-DE');try{localStorage.removeItem('kalorien-garmin-app-password');localStorage.removeItem('kalorien-garmin-sport-cache')}catch{}try{localStorage.removeItem('kalorien-garmin-app-password');localStorage.removeItem('kalorien-garmin-sport-cache')}catch{}
+// Garmin-Synchronisierung ist deaktiviert; die vorhandenen UI-Elemente bleiben unverändert.
+$('garminForget').addEventListener('click',()=>{});
+$('garminSync').addEventListener('click',()=>{});
+$('garminQuickSync').addEventListener('click',()=>{});
+$('burnWeekSync').addEventListener('click',()=>{});
+$('sportWeekSync').addEventListener('click',()=>{});
+function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}function parse(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)}const todayKey=iso(new Date());const latestLoggedDate=Object.keys(state.days).filter(k=>/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(k)&&k<=todayKey&&labels.some(meal=>Number(state.days[k]?.[meal])>0)).sort().pop();let chosen=todayKey,period=7;function save(){localStorage.setItem(KEY,JSON.stringify(state))}function day(s){return state.days[s]||{}}function sum(s){return labels.reduce((n,k)=>n+(Number(day(s)[k])||0),0)}function drawHabits(){
  const container=$('habitChecks');container.replaceChildren();
  const shown=visibleHabits();
  if(!shown.length){const note=document.createElement('span');note.className='subtle';note.textContent='Keine Tagesziele eingeblendet';container.append(note)}
@@ -261,20 +224,20 @@ function drawHabitStats(){
 document.querySelectorAll('[data-habit-period]').forEach(button=>button.addEventListener('click',()=>{habitPeriod=button.dataset.habitPeriod;document.querySelectorAll('[data-habit-period]').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button))});drawHabitStats()}));
 $('editHabits').onclick=()=>{const opening=$('habitSettings').classList.contains('hidden');$('habitSettings').classList.toggle('hidden',!opening);$('editHabits').setAttribute('aria-expanded',String(opening));if(opening)renderHabitEditor()};
 $('addHabit').onclick=()=>{if(state.habitConfig.length>=12)return;const name=prompt('Name des neuen Tagesziels:','Mein neues Ziel');if(!name||!name.trim())return;const id='custom_'+Date.now().toString(36);state.habitConfig.push({id,name:name.trim().slice(0,45),enabled:true});save();renderHabitEditor();drawHabits();history()};
-function draw(){drawHabits();$('date').value=chosen;$('goal').value=state.goal;const d=day(chosen);$('meals').innerHTML='';labels.forEach(k=>{let row=document.createElement('div');row.className='row';let lab=document.createElement('label');lab.textContent=k;let input=document.createElement('input');input.type='number';input.min='0';input.step='1';input.inputMode='numeric';input.placeholder='0';input.value=d[k]??'';lab.htmlFor='meal-'+labels.indexOf(k);input.id=lab.htmlFor;input.addEventListener('input',()=>{let v=input.value.trim();if(v==='')delete d[k];else if(Number.isFinite(Number(v))&&Number(v)>=0)d[k]=Math.round(Number(v));state.days[chosen]=d;save();totals()});row.append(lab);let entry=document.createElement('div');entry.className='meal-entry';entry.append(row);let quick=document.createElement('div');quick.className='quick-add';[50,100,200,-50,-100,-200].forEach(amount=>{let btn=document.createElement('button');btn.type='button';btn.textContent=(amount>0?'+':'')+amount;btn.setAttribute('aria-label',Math.abs(amount)+' Kalorien bei '+k+(amount>0?' hinzufügen':' abziehen'));btn.addEventListener('click',()=>{let current=Number(input.value)||0;let next=Math.max(0,Math.round(current)+amount);input.value=String(next);d[k]=next;state.days[chosen]=d;save();totals()});quick.append(btn)});entry.append(quick);entry.append(input);$('meals').append(entry)});totals();renderGarmin()}function totals(){let n=sum(chosen),g=Number(state.goal),burn=Number(day(chosen).garmin?.totalKilocalories)||0,scale=Math.max(g,n,1);const homeDate=iso(new Date()),homeTotal=sum(homeDate),homeScale=Math.max(g,homeTotal,1);$('homeFoodTotal').textContent=fmt(homeTotal);$('homeFoodGoal').textContent=fmt(g);$('homeFoodFill').style.width=(homeTotal/homeScale*100)+'%';$('homeFoodFill').style.background=homeTotal<=g?'#389c83':'#d97976';$('homeFoodStatus').textContent=homeTotal<=g?'✓ Ziel eingehalten':'✕ Ziel überschritten';$('homeFoodStatus').className=homeTotal<=g?'good':'bad';$('homeFoodRemaining').textContent=homeTotal<=g?fmt(g-homeTotal)+' kcal übrig':fmt(homeTotal-g)+' kcal darüber';$('compareIntake').textContent=fmt(n)+' kcal';$('total').textContent=fmt(n);$('totalGoal').textContent=fmt(g);$('fill').style.width=(n/scale*100)+'%';$('fill').style.background=n<=g?'#389c83':'#d97976';$('compareBurn').textContent=burn?fmt(burn)+' kcal':'Noch keine Garmin-Daten';$('status').textContent=n<=g?'✓ Ziel eingehalten':'✕ Ziel überschritten';$('status').className=n<=g?'good':'bad';$('remaining').textContent=n<=g?fmt(g-n)+' kcal übrig':fmt(n-g)+' kcal darüber';const diff=$('calorieDifference');if(burn){const delta=n-burn;diff.textContent=(delta>0?'+':'')+fmt(delta)+' kcal';diff.className=delta>0?'bad':delta<0?'good':'';diff.title=delta>0?'Mehr aufgenommen als verbraucht':delta<0?'Weniger aufgenommen als verbraucht':'Aufnahme und Verbrauch sind ausgeglichen'}else{diff.textContent='–';diff.className='';diff.title='Noch keine Garmin-Daten'}if(!$('history').classList.contains('hidden'))history();renderGarmin()}let weekOffset=0;
+function draw(){drawHabits();$('date').value=chosen;$('goal').value=state.goal;const d=day(chosen);$('meals').innerHTML='';labels.forEach(k=>{let row=document.createElement('div');row.className='row';let lab=document.createElement('label');lab.textContent=k;let input=document.createElement('input');input.type='number';input.min='0';input.step='1';input.inputMode='numeric';input.placeholder='0';input.value=d[k]??'';lab.htmlFor='meal-'+labels.indexOf(k);input.id=lab.htmlFor;input.addEventListener('input',()=>{let v=input.value.trim();if(v==='')delete d[k];else if(Number.isFinite(Number(v))&&Number(v)>=0)d[k]=Math.round(Number(v));state.days[chosen]=d;save();totals()});row.append(lab);let entry=document.createElement('div');entry.className='meal-entry';entry.append(row);let quick=document.createElement('div');quick.className='quick-add';[50,100,200,-50,-100,-200].forEach(amount=>{let btn=document.createElement('button');btn.type='button';btn.textContent=(amount>0?'+':'')+amount;btn.setAttribute('aria-label',Math.abs(amount)+' Kalorien bei '+k+(amount>0?' hinzufügen':' abziehen'));btn.addEventListener('click',()=>{let current=Number(input.value)||0;let next=Math.max(0,Math.round(current)+amount);input.value=String(next);d[k]=next;state.days[chosen]=d;save();totals()});quick.append(btn)});entry.append(quick);entry.append(input);$('meals').append(entry)});totals()}function totals(){let n=sum(chosen),g=Number(state.goal),burn=0,scale=Math.max(g,n,1);const homeDate=iso(new Date()),homeTotal=sum(homeDate),homeScale=Math.max(g,homeTotal,1);$('homeFoodTotal').textContent=fmt(homeTotal);$('homeFoodGoal').textContent=fmt(g);$('homeFoodFill').style.width=(homeTotal/homeScale*100)+'%';$('homeFoodFill').style.background=homeTotal<=g?'#389c83':'#d97976';$('homeFoodStatus').textContent=homeTotal<=g?'✓ Ziel eingehalten':'✕ Ziel überschritten';$('homeFoodStatus').className=homeTotal<=g?'good':'bad';$('homeFoodRemaining').textContent=homeTotal<=g?fmt(g-homeTotal)+' kcal übrig':fmt(homeTotal-g)+' kcal darüber';$('compareIntake').textContent=fmt(n)+' kcal';$('total').textContent=fmt(n);$('totalGoal').textContent=fmt(g);$('fill').style.width=(n/scale*100)+'%';$('fill').style.background=n<=g?'#389c83':'#d97976';$('compareBurn').textContent='–';$('status').textContent=n<=g?'✓ Ziel eingehalten':'✕ Ziel überschritten';$('status').className=n<=g?'good':'bad';$('remaining').textContent=n<=g?fmt(g-n)+' kcal übrig':fmt(n-g)+' kcal darüber';const diff=$('calorieDifference');if(burn){const delta=n-burn;diff.textContent=(delta>0?'+':'')+fmt(delta)+' kcal';diff.className=delta>0?'bad':delta<0?'good':'';diff.title=delta>0?'Mehr aufgenommen als verbraucht':delta<0?'Weniger aufgenommen als verbraucht':'Aufnahme und Verbrauch sind ausgeglichen'}else{diff.textContent='–';diff.className='';diff.title='Noch keine Garmin-Daten'}if(!$('history').classList.contains('hidden'))history()}let weekOffset=0;
 function dateRangeLabel(days){return parse(days[0]).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})+' – '+parse(days[days.length-1]).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})}
 function drawAverages(containerId,kind){
  const container=$(containerId);container.replaceChildren();
  const today=iso(new Date()),elapsedDays=weekDaysForOffset(weekOffset).filter(date=>date<=today);
  const weeklyValues=kind==='intake'
   ?elapsedDays.map(sum)
-  :weekDaysForOffset(weekOffset).filter(date=>date<=today&&day(date).garmin&&Number.isFinite(Number(day(date).garmin.totalKilocalories))).map(date=>sum(date)-Number(day(date).garmin.totalKilocalories));
+  :[];
  const weeklyAverage=weeklyValues.length?weeklyValues.reduce((a,b)=>a+b,0)/weeklyValues.length:null;
  const weeklyRow=document.createElement('div');weeklyRow.className='average-row';
  const weeklyLabel=document.createElement('span');weeklyLabel.textContent='Durchschnitt ausgewählte Woche';
  const weeklyValue=document.createElement('strong');weeklyValue.textContent=weeklyAverage===null?'–':(kind==='burn'&&weeklyAverage>0?'+':'')+fmt(weeklyAverage)+' kcal';
  if(weeklyAverage!==null)weeklyValue.className=kind==='intake'?(weeklyAverage>Number(state.goal)?'bad':'good'):(weeklyAverage>0?'bad':weeklyAverage<0?'good':'');
- const weeklyNote=document.createElement('small');weeklyNote.textContent=kind==='intake'?elapsedDays.length+' vergangene Tage':weeklyValues.length+' Garmin-Tage';
+ const weeklyNote=document.createElement('small');weeklyNote.textContent=kind==='intake'?elapsedDays.length+' vergangene Tage':'0 Tage';
  const weeklyRight=document.createElement('span');weeklyRight.style.display='flex';weeklyRight.style.flexDirection='column';weeklyRight.style.alignItems='flex-end';weeklyRight.style.gap='2px';weeklyRight.append(weeklyValue,weeklyNote);
  weeklyRow.append(weeklyLabel,weeklyRight);container.append(weeklyRow);
  [7,14,30].forEach(count=>{
@@ -282,14 +245,14 @@ function drawAverages(containerId,kind){
   for(let i=count-1;i>=0;i--){const d=new Date(end);d.setDate(end.getDate()-i);dates.push(iso(d))}
   let vals;
   if(kind==='intake') vals=dates.map(sum);
-  else vals=dates.filter(d=>day(d).garmin&&Number.isFinite(Number(day(d).garmin.totalKilocalories))).map(d=>sum(d)-Number(day(d).garmin.totalKilocalories));
+  else vals=[];
   const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
   const row=document.createElement('div');row.className='average-row';
   const label=document.createElement('span');label.textContent='Durchschnitt letzte '+count+' Tage';
   const value=document.createElement('strong');
   value.textContent=avg===null?'–':(kind==='burn'&&avg>0?'+':'')+fmt(avg)+' kcal';
   if(avg!==null)value.className=kind==='intake'?(avg>Number(state.goal)?'bad':'good'):(avg>0?'bad':avg<0?'good':'');
-  const note=document.createElement('small');note.textContent=kind==='burn'?(vals.length+' Garmin-Tage'):'pro Tag';
+  const note=document.createElement('small');note.textContent=kind==='burn'?'0 Tage':'pro Tag';
   const right=document.createElement('span');right.style.display='flex';right.style.flexDirection='column';right.style.alignItems='flex-end';right.style.gap='2px';right.append(value,note);
   row.append(label,right);container.append(row);
  });
@@ -319,7 +282,7 @@ function history(){
 }
 function drawComparisonChart(days){
  const svg=$('compareChart');if(!svg)return;
- const scroll=svg.parentElement,intake=days.map(sum),burn=days.map(d=>Number(day(d).garmin?.totalKilocalories)||0),maxValue=Math.max(1000,...intake,...burn),axisMax=Math.ceil(maxValue/500)*500;
+ const scroll=svg.parentElement,intake=days.map(sum),burn=days.map(()=>0),maxValue=Math.max(1000,...intake,...burn),axisMax=Math.ceil(maxValue/500)*500;
  const cell=Math.max(38,(scroll.clientWidth-48)/7),left=34,right=12,top=18,plotHeight=190,bottom=43,width=left+cell*days.length+right,height=top+plotHeight+bottom;
  svg.setAttribute('viewBox',`0 0 ${width} ${height}`);svg.setAttribute('preserveAspectRatio','none');svg.style.width=width+'px';svg.style.height=height+'px';svg.style.maxWidth='none';svg.style.display='block';svg.replaceChildren();
  const NS='http://www.w3.org/2000/svg';
@@ -328,7 +291,7 @@ function drawComparisonChart(days){
  [0,.25,.5,.75,1].forEach(t=>{const val=axisMax*t,yy=y(val);el('line',{x1:left,y1:yy,x2:width-right,y2:yy,stroke:'#e7ece9','stroke-width':1});el('text',{x:left-5,y:yy+3,'text-anchor':'end',fill:'#81918b','font-size':9},val>=1000?(val/1000).toFixed(val%1000?1:0)+'k':Math.round(val))});
  days.forEach((date,i)=>{const cx=left+i*cell+cell/2,d=parse(date);
   [{value:intake[i],color:'#e6ad4d',offset:-cell*.16,title:'Aufgenommen'},{value:burn[i],color:'#4388bd',offset:cell*.16,title:'Verbraucht'}].forEach(item=>{const barW=Math.min(13,cell*.27),rect=el('rect',{x:cx+item.offset-barW/2,y:y(item.value),width:barW,height:Math.max(1,item.value/axisMax*plotHeight),rx:0,fill:item.color});const tip=document.createElementNS(NS,'title');tip.textContent=date+' · '+item.title+': '+fmt(item.value)+' kcal';rect.append(tip)});
-  const hasBurn=!!day(date).garmin&&Number.isFinite(Number(day(date).garmin.totalKilocalories));
+  const hasBurn=false;
   const difference=intake[i]-burn[i];
   const diffLabel=hasBurn?(difference>0?'+':'')+fmt(difference):'–';
   const diffColor=!hasBurn?'#82918d':difference>0?'#c96567':difference<0?'#238269':'#657e74';
@@ -338,76 +301,29 @@ function drawComparisonChart(days){
  });
  svg.setAttribute('aria-label','Aufgenommene und verbrauchte Kalorien der angezeigten Woche.');
 }
-const SPORT_CACHE_KEY='kalorien-garmin-sport-cache';let sportCache={};try{const cached=JSON.parse(localStorage.getItem(SPORT_CACHE_KEY)||'{}');if(cached&&typeof cached==='object'&&!Array.isArray(cached))sportCache=cached}catch{}function saveSportCache(){try{localStorage.setItem(SPORT_CACHE_KEY,JSON.stringify(sportCache))}catch{}}
-function formatSportDuration(seconds){if(!Number.isFinite(seconds)||seconds<=0)return '–';const mins=Math.round(seconds/60),hours=Math.floor(mins/60),rest=mins%60;return hours?hours+' h '+rest+' min':rest+' min'}
+function formatSportDuration(){return '–'}
 function renderHomeSport(days=weekDaysForOffset(0)){
- const items=sportCache[days[0]]||[];
- $('homeSportWeek').textContent=dateRangeLabel(days);
- $('homeSportCount').textContent=String(items.length);
- const calories=items.reduce((n,a)=>n+(a.calories!=null&&Number.isFinite(Number(a.calories))?Number(a.calories):0),0);
- $('homeSportCalories').textContent=fmt(calories)+' kcal';
- $('homeSportDuration').textContent=formatSportDuration(items.reduce((n,a)=>n+(Number(a.duration)||Number(a.elapsedDuration)||0),0));
- const goal=Number(state.sportWeekGoal)||0,visible=state.sportWeekGoalEnabled===true&&goal>0;
- $('homeSportGoal').classList.toggle('hidden',!visible);
- if(visible){const pct=Math.min(100,calories/goal*100),remaining=Math.max(0,goal-calories);$('homeSportGoalLabel').textContent=fmt(calories)+' / '+fmt(goal)+' kcal';$('homeSportGoalFill').style.width=pct+'%';$('homeSportGoalStatus').textContent=calories>=goal?'✓ Wochenziel erreicht – '+fmt(calories-goal)+' kcal darüber.':fmt(remaining)+' kcal bis zum Wochenziel ('+Math.round(pct)+' % erreicht).'}
- $('homeSportStatus').textContent=items.length?'':'Keine Aktivitäten in dieser Woche.';
+ $('homeSportWeek').textContent=dateRangeLabel(days);$('homeSportCount').textContent='–';$('homeSportCalories').textContent='–';$('homeSportDuration').textContent='–';
+ const goal=Number(state.sportWeekGoal)||0,visible=state.sportWeekGoalEnabled===true&&goal>0;$('homeSportGoal').classList.toggle('hidden',!visible);
+ if(visible){$('homeSportGoalLabel').textContent='– / '+fmt(goal)+' kcal';$('homeSportGoalFill').style.width='0%';$('homeSportGoalStatus').textContent='Keine Aktivitätsdaten verfügbar.'}
+ $('homeSportStatus').textContent='Keine Aktivitätsdaten verfügbar.';
 }
-function loadHomeSport(){
- const days=weekDaysForOffset(0);
- if(sportCache[days[0]]){renderHomeSport(days);return}
- const password=getGarminPassword();if(!password){$('homeSportStatus').textContent='Garmin verbinden, um Aktivitäten zu sehen.';return}
- const startDate=days[0],endDate=days[6];
- beginGarminLoading('Sportaktivitäten werden geladen …');fetch(GARMIN_FUNCTION,{method:'POST',headers:{'Content-Type':'application/json','X-App-Password':password},body:JSON.stringify({action:'activities',date:startDate,startDate,endDate})})
- .then(async response=>{const result=await response.json();if(!response.ok)throw new Error(result.error||'Garmin-Synchronisierung fehlgeschlagen');if(!Array.isArray(result.activities))throw new Error('Ungültige Garmin-Antwort');sportCache[startDate]=result.activities;saveSportCache();renderHomeSport(days)})
- .catch(error=>{$('homeSportStatus').textContent=error.message||'Garmin-Daten nicht verfügbar.'}).finally(endGarminLoading);
+function loadHomeSport(){}
+function renderSportActivities(days=weekDaysForOffset(weekOffset)){
+ $('sportWeekLabel').textContent=dateRangeLabel(days);$('sportCount').textContent='–';$('sportCalories').textContent='–';$('sportDuration').textContent='–';
+ $('sportActivityList').replaceChildren();const empty=document.createElement('p');empty.className='subtle';empty.textContent='Keine Aktivitätsdaten verfügbar.';$('sportActivityList').append(empty);
 }
-function renderSportActivities(days=weekDaysForOffset(weekOffset)){const items=sportCache[days[0]]||[];$('sportWeekLabel').textContent=dateRangeLabel(days);const calories=items.reduce((sum,a)=>sum+(a.calories!=null&&Number.isFinite(Number(a.calories))?Number(a.calories):0),0);const seconds=items.reduce((sum,a)=>sum+(Number.isFinite(Number(a.duration))?Number(a.duration):Number(a.elapsedDuration)||0),0);$('sportCount').textContent=String(items.length);$('sportCalories').textContent=fmt(calories)+' kcal';$('sportDuration').textContent=formatSportDuration(seconds);const list=$('sportActivityList');list.replaceChildren();if(!items.length){const empty=document.createElement('p');empty.className='subtle';empty.textContent='Keine Aktivitäten in dieser Woche gefunden.';list.append(empty);return}items.slice().sort((a,b)=>String(b.startTimeLocal||'').localeCompare(String(a.startTimeLocal||''))).forEach(a=>{const row=document.createElement('div');row.className='sport-activity';const main=document.createElement('div');main.className='sport-activity-main';const name=document.createElement('strong');name.textContent=a.activityName||String(a.activityType||'Sport').replace(/_/g,' ');const when=document.createElement('small');const dt=new Date(a.startTimeLocal);when.textContent=Number.isNaN(dt.getTime())?String(a.startTimeLocal||''):dt.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})+' · '+dt.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});main.append(name,when);const stats=document.createElement('div');stats.className='sport-activity-stats';const duration=document.createElement('span');duration.textContent=formatSportDuration(Number(a.duration)||Number(a.elapsedDuration));const kcal=document.createElement('strong');kcal.textContent=a.calories!=null&&Number.isFinite(Number(a.calories))?fmt(Number(a.calories))+' kcal':'– kcal';stats.append(duration,kcal);row.append(main,stats);list.append(row)})}
 $('sportWeekGoalInput').value=state.sportWeekGoal||'';
 $('sportWeekGoalEnabled').checked=state.sportWeekGoalEnabled===true;
 $('saveSportWeekGoal').onclick=()=>{const raw=String($('sportWeekGoalInput').value).trim(),value=raw===''?0:Number(raw);if(!Number.isFinite(value)||value<0||value>100000){alert('Bitte ein Wochenziel zwischen 0 und 100.000 kcal eingeben.');return}state.sportWeekGoal=Math.round(value);save();renderHomeSport();};
 $('sportWeekGoalEnabled').onchange=()=>{state.sportWeekGoalEnabled=$('sportWeekGoalEnabled').checked;save();renderHomeSport();};
-async function loadSportActivities(force=false){const days=weekDaysForOffset(weekOffset),startDate=days[0],endDate=days[6],status=$('sportStatus');$('sportWeekLabel').textContent=dateRangeLabel(days);if(!force&&Object.prototype.hasOwnProperty.call(sportCache,startDate)){renderSportActivities(days);status.textContent='';return}let password=getGarminPassword();if(!password){password=prompt('Bitte deinen Garmin-App-Zugriffscode eingeben. Er wird nur auf diesem Gerät gespeichert:');if(password===null||!password.trim()){status.textContent='Garmin-Synchronisierung nicht gestartet.';return}password=password.trim();try{localStorage.setItem(GARMIN_PASSWORD_KEY,password)}catch{}}status.textContent='';beginGarminLoading('Sportaktivitäten werden geladen …');try{const response=await fetch(GARMIN_FUNCTION,{method:'POST',headers:{'Content-Type':'application/json','X-App-Password':password},body:JSON.stringify({action:'activities',date:startDate,startDate,endDate})});const result=await response.json();if(!response.ok){if(response.status===401||response.status===403)clearGarminPassword();throw new Error(result.error||'Garmin-Aktivitäten konnten nicht geladen werden.')}if(!Array.isArray(result.activities))throw new Error('Garmin hat keine gültige Aktivitätsliste geliefert.');sportCache[startDate]=result.activities;saveSportCache();renderSportActivities(days);status.textContent=''}catch(error){status.textContent=error.message||'Garmin-Aktivitäten konnten nicht geladen werden.'}finally{endGarminLoading()}}
+async function loadSportActivities(){renderSportActivities(weekDaysForOffset(weekOffset))}
 function changeWeek(delta){weekOffset=Math.max(0,weekOffset+delta);history();if(!$('sportPanel').classList.contains('hidden'))loadSportActivities()}function currentWeek(){weekOffset=0;history();if(!$('sportPanel').classList.contains('hidden'))loadSportActivities()}
 $('intakeTodayWeek').onclick=currentWeek;$('burnTodayWeek').onclick=currentWeek;$('sportTodayWeek').onclick=currentWeek;$('intakePrevWeek').onclick=()=>changeWeek(1);$('burnPrevWeek').onclick=()=>changeWeek(1);$('sportPrevWeek').onclick=()=>changeWeek(1);$('intakeNextWeek').onclick=()=>changeWeek(-1);$('burnNextWeek').onclick=()=>changeWeek(-1);$('sportNextWeek').onclick=()=>changeWeek(-1);
 function setChartTab(which){const panels={intake:'intakePanel',burn:'burnPanel',sport:'sportPanel',habits:'habitStatsSection'};Object.entries(panels).forEach(([key,id])=>$(id).classList.toggle('hidden',key!==which));const buttons={intake:'showIntakeChart',burn:'showBurnChart',sport:'showSportChart',habits:'showHabitChart'};Object.entries(buttons).forEach(([key,id])=>{$(id).classList.toggle('active',key===which);$(id).setAttribute('aria-pressed',String(key===which))});if(which==='sport')loadSportActivities();if(which==='habits')drawHabitStats()}
 $('showIntakeChart').onclick=()=>setChartTab('intake');$('showBurnChart').onclick=()=>setChartTab('burn');$('showSportChart').onclick=()=>setChartTab('sport');$('showHabitChart').onclick=()=>setChartTab('habits');$('homeSportOpen').onclick=()=>{tab('history');setChartTab('sport')};
 
-$('syncGarminWeight').onclick=syncGarminWeight;
-async function syncGarminWeight(){
- const button=$('syncGarminWeight'),status=$('garminWeightStatus');
- let password=getGarminPassword();
- if(!password){password=prompt('Bitte deinen Garmin-App-Zugriffscode eingeben. Er wird nur auf diesem Gerät gespeichert:');if(password===null||!password.trim())return;password=password.trim();try{localStorage.setItem(GARMIN_PASSWORD_KEY,password)}catch{}}
- button.disabled=true;button.innerHTML='<span class="garmin-spin-icon">↻</span> Lade Gewichtsdaten …';status.textContent='Verbinde dich mit Garmin Connect …';
- try{
-  const response=await fetch(GARMIN_FUNCTION,{method:'POST',headers:{'Content-Type':'application/json','X-App-Password':password},body:JSON.stringify({date:iso(new Date()),includeWeights:true})});
-  const result=await response.json();
-  if(!response.ok){if(response.status===401||response.status===403)clearGarminPassword();throw new Error(result.error||'Garmin-Abruf fehlgeschlagen.')}
-  const ranges=Array.isArray(result.weightMeasurements)?result.weightMeasurements:[result.weightMeasurements];
-  const grouped={},groupedTimes={};let count=0;
-  for(const range of ranges){
-   const summaries=Array.isArray(range)?range:(range?.dailyWeightSummaries||range?.dateWeightList||range?.data||[]);
-   for(const summary of summaries){
-    const fallbackDate=String(summary?.calendarDate||summary?.date||summary?.latestWeight?.calendarDate||summary?.latestWeight?.date||'').slice(0,10);
-    const metrics=Array.isArray(summary?.allWeightMetrics)&&summary.allWeightMetrics.length?summary.allWeightMetrics:[summary?.latestWeight||summary];
-    for(const metric of metrics){
-     let date=String(metric?.calendarDate||metric?.date||metric?.timestampGMT||metric?.weightDate||fallbackDate).slice(0,10);
-     if(!/^\d{4}-\d{2}-\d{2}$/.test(date))date=fallbackDate;
-     let kg=Number(metric?.weight??metric?.weightInGrams??metric?.value);
-     if(kg>500)kg=kg/1000;
-     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(kg)||kg<=Number(state.weightMin||80)||kg>500||state.weightExcludedDates?.[date])continue;
-     (grouped[date]??=[]).push(kg);count++;
-     const rawTime=metric?.timestampGMT??metric?.timestamp??metric?.measurementTimestamp??metric?.timestampLocal;
-     if(rawTime!==undefined&&rawTime!==null){let stamp=typeof rawTime==='number'||/^\d+$/.test(String(rawTime))?Number(rawTime):Date.parse(String(rawTime));if(Number.isFinite(stamp)){if(stamp>0&&stamp<1e12)stamp*=1000;const dt=new Date(stamp);if(!Number.isNaN(dt.getTime()))groupedTimes[date]={stamp,time:dt.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}}}
-    }
-   }
-  }
-  if(!count)throw new Error('Garmin hat keine neuen, nicht ausgeschlossenen Gewichtsmessungen über '+Number(state.weightMin||80).toLocaleString('de-DE')+' kg geliefert.');
-  Object.entries(grouped).forEach(([date,values])=>{state.weights[date]=Math.round(values.reduce((a,b)=>a+b,0)/values.length*100)/100;if(groupedTimes[date])state.weightTimes[date]=groupedTimes[date].time});
-  save();drawWeight();status.textContent=count+' Garmin-Messungen an '+Object.keys(grouped).length+' Tagen übernommen (über '+Number(state.weightMin||80).toLocaleString('de-DE')+' kg).';
- }catch(error){status.textContent=error.message||'Garmin-Gewichte konnten nicht geladen werden.'}
- finally{button.disabled=false;button.innerHTML='↻ Gewichtsdaten aktualisieren'}
-}
-
+$('syncGarminWeight').onclick=()=>{};
 function drawWeight(){
  const entries=Object.entries(state.weights||{}).filter(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Number(v))&&Number(v)>0).sort((a,b)=>a[0].localeCompare(b[0]));
  const latest=entries.at(-1),first=entries[0],goal=Number(state.weightGoal)||0;
