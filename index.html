@@ -185,7 +185,7 @@ function cleanHabitConfig(raw){const seen=new Set();const out=[];for(const h of 
 state.habitConfig=cleanHabitConfig(state.habitConfig);
 const visibleHabits=()=>state.habitConfig.filter(h=>h.enabled);
 const $=id=>document.getElementById(id);const fmt=n=>Math.round(n).toLocaleString('de-DE');try{localStorage.removeItem('kalorien-garmin-app-password');localStorage.removeItem('kalorien-garmin-sport-cache')}catch{}
-// Garmin-Synchronisierung ist deaktiviert; die vorhandenen UI-Elemente bleiben unverändert.
+
 $('garminForget').addEventListener('click',()=>{});
 $('garminSync').addEventListener('click',()=>{});
 $('garminQuickSync').addEventListener('click',()=>{});
