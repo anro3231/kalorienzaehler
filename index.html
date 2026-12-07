@@ -237,7 +237,7 @@ async function garminRequest(mode,startDate,endDate){
  try{
   const response=await fetch(GARMIN_FUNCTION,{method:'POST',headers:{'Content-Type':'application/json','x-app-session':session},body:JSON.stringify({mode,startDate,endDate})});
   const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||'Garmin-Synchronisierung fehlgeschlagen ('+response.status+').');
+  if(!response.ok){if(response.status===401)localStorage.removeItem(GARMIN_SESSION_KEY);throw new Error(data.error||'Garmin-Synchronisierung fehlgeschlagen ('+response.status+').');}
   if(data.daily){state.garminDays=state.garminDays||{};data.daily.forEach(x=>{if(x.date)state.garminDays[x.date]=x})}
   if(data.weights){state.weights=state.weights||{};state.weightTimes=state.weightTimes||{};data.weights.forEach(x=>{if(x.date&&Number(x.weight)>0&&!state.weightExcludedDates?.[x.date]){state.weights[x.date]=Number(x.weight);if(x.time)state.weightTimes[x.date]=x.time}})}
   if(data.activities){state.garminActivities=state.garminActivities||{};data.activities.forEach(x=>{if(x.id)state.garminActivities[String(x.id)]=x})}
