@@ -400,9 +400,16 @@ $('intakeTodayWeek').onclick=currentWeek;$('burnTodayWeek').onclick=currentWeek;
 function setChartTab(which){const panels={intake:'intakePanel',burn:'burnPanel',sport:'sportPanel',habits:'habitStatsSection'};Object.entries(panels).forEach(([key,id])=>$(id).classList.toggle('hidden',key!==which));const buttons={intake:'showIntakeChart',burn:'showBurnChart',sport:'showSportChart',habits:'showHabitChart'};Object.entries(buttons).forEach(([key,id])=>{$(id).classList.toggle('active',key===which);$(id).setAttribute('aria-pressed',String(key===which))});if(which==='sport')loadSportActivities();if(which==='habits')drawHabitStats()}
 $('showIntakeChart').onclick=()=>setChartTab('intake');$('showBurnChart').onclick=()=>setChartTab('burn');$('showSportChart').onclick=()=>setChartTab('sport');$('showHabitChart').onclick=()=>setChartTab('habits');$('homeSportOpen').onclick=()=>{tab('history');setChartTab('sport')};
 
-$('syncGarminWeight').onclick=()=>garminRequest('weight',iso(new Date(Date.now()-365*86400000)),iso(new Date()));
-$('homeWeightSync').onclick=()=>garminRequest('weight',iso(new Date(Date.now()-365*86400000)),iso(new Date()));
-$('weightSyncIcon').onclick=()=>garminRequest('weight',iso(new Date(Date.now()-365*86400000)),iso(new Date()));
+function weightSyncStartDate(){
+ const dates=Object.keys(state.weights||{}).filter(d=>/^\\d{4}-\\d{2}-\\d{2}$/.test(d)).sort();
+ const start=dates.length?parse(dates[dates.length-1]):new Date(Date.now()-180*86400000);
+ start.setDate(start.getDate()-(dates.length?1:179));
+ return iso(start);
+}
+function syncLatestWeights(){return garminRequest('weight',weightSyncStartDate(),iso(new Date()))}
+$('syncGarminWeight').onclick=syncLatestWeights;
+$('homeWeightSync').onclick=syncLatestWeights;
+$('weightSyncIcon').onclick=syncLatestWeights;
 $('homeSportSync').onclick=()=>{const days=weekDaysForOffset(0);garminRequest('activities',days[0],days[6])};
 function drawWeight(){
  const entries=Object.entries(state.weights||{}).filter(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Number(v))&&Number(v)>0).sort((a,b)=>a[0].localeCompare(b[0]));
