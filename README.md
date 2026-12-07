@@ -32,6 +32,30 @@ Die Funktion tauscht den Personal API Key serverseitig gegen ein 24-Stunden-Bear
 
 Garmin-Personal-API-Schlüssel laufen entsprechend der bei Garmin gewählten Laufzeit ab. Bei Ablauf muss ein neuer Schlüssel in den Supabase Secrets hinterlegt werden.
 
+## Garmin-Token über Google Apps Script beziehen (Workaround für HTTP 500)
+
+Falls der Garmin-Token-Endpunkt aus der Supabase Edge Function mit HTTP 500 antwortet, kann der Token-Abruf testweise über Google Apps Script laufen. Die eigentlichen Garmin-Datenabfragen bleiben dabei zunächst in Supabase. Der Garmin Personal API Key liegt nur in den Script Properties und nicht in GitHub oder im Browser.
+
+### 1. Apps Script anlegen
+
+1. Öffne [Google Apps Script](https://script.google.com/) und erstelle ein **Neues Projekt**.
+2. Ersetze den Inhalt von `Code.gs` durch den Inhalt der Datei [google-apps-script/Code.gs](google-apps-script/Code.gs) in diesem Repository.
+3. Öffne **Projekteinstellungen → Skripteigenschaften** und füge diese zwei Eigenschaften hinzu:
+   - `GARMIN_PERSONAL_API_KEY`: dein Garmin Personal API Key
+   - `GARMIN_RELAY_SECRET`: ein eigenes zufälliges Geheimnis mit mindestens 32 Zeichen
+4. Wähle **Bereitstellen → Neue Bereitstellung → Web-App**:
+   - **Ausführen als:** Ich
+   - **Zugriff:** Jeder
+5. Bestätige die Berechtigungen und kopiere die Web-App-URL, die auf `/exec` endet.
+
+Die Web-App muss öffentlich aufrufbar sein, weil Supabase sie serverseitig aufruft. Der Zugriff wird zusätzlich durch `GARMIN_RELAY_SECRET` geschützt. Gib weder die Web-App-URL zusammen mit dem Geheimnis noch den Garmin-Schlüssel öffentlich weiter.
+
+### 2. Noch nicht umstellen
+
+Die bestehende Supabase-Funktion bleibt aktiv und unverändert, bis der neue Token-Weg eingerichtet und getestet ist. Danach werden in Supabase die Secrets `GARMIN_TOKEN_RELAY_URL` (deine Web-App-URL) und `GARMIN_RELAY_SECRET` (derselbe Wert wie in Apps Script) ergänzt und die Funktion so angepasst, dass sie den Token dort abruft.
+
+**Wichtig:** Den Garmin-Schlüssel und das Relay-Geheimnis niemals in GitHub, in den App-Code oder in einen Chat kopieren. Teile hier später nur die Web-App-URL, nicht die Geheimnisse.
+
 ## Gewicht aus Apple Health importieren
 
 1. Auf dem iPhone die App **Health** öffnen.
