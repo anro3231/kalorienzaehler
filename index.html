@@ -245,9 +245,9 @@ async function garminRequest(mode,startDate,endDate){
   if(!$('sportPanel').classList.contains('hidden'))renderSportActivities(weekDaysForOffset(weekOffset));
   const msg='Garmin synchronisiert: '+(data.daily?.length||0)+' Tage, '+(data.weights?.length||0)+' Gewichtsmessungen, '+(data.activities?.length||0)+' Sporteinheiten.';
   if(status)status.textContent=msg;
-  if($('garminWeightStatus'))$('garminWeightStatus').textContent=(data.weights?.length||0)+' Gewichtsmessungen synchronisiert.';
-  if($('sportStatus'))$('sportStatus').textContent=msg;
-  if($('garminWeekSyncStatus'))$('garminWeekSyncStatus').textContent=msg;
+  if($('garminWeightStatus'))$('garminWeightStatus').textContent='';
+  if($('sportStatus'))$('sportStatus').textContent='';
+  if($('garminWeekSyncStatus'))$('garminWeekSyncStatus').textContent='';
   return data;
  }catch(error){if(status)status.textContent=error.message;if($('garminWeightStatus'))$('garminWeightStatus').textContent=error.message;if($('sportStatus'))$('sportStatus').textContent=error.message;alert(error.message);return null}
  finally{garminSyncInProgress=false;activeSyncButtons.forEach(id=>{const b=$(id);if(b){b.disabled=false;b.classList.remove('is-loading');b.removeAttribute('aria-busy')}});document.querySelectorAll('#headerGarminSpinner').forEach(x=>x.classList.add('hidden'))}
@@ -296,10 +296,10 @@ function dateRangeLabel(days){return parse(days[0]).toLocaleDateString('de-DE',{
 function drawAverages(containerId,kind){
  const container=$(containerId);container.replaceChildren();
  const today=iso(new Date()),elapsedDays=weekDaysForOffset(weekOffset).filter(date=>date<=today);
- const weeklyValues=kind==='intake'?elapsedDays.map(sum):elapsedDays.map(burnFor).filter(v=>v>0);
+ const weeklyValues=kind==='intake'?elapsedDays.map(sum):elapsedDays.filter(date=>burnFor(date)>0).map(date=>sum(date)-burnFor(date));
  const weeklyAverage=weeklyValues.length?weeklyValues.reduce((a,b)=>a+b,0)/weeklyValues.length:null;
  const weeklyRow=document.createElement('div');weeklyRow.className='average-row';
- const weeklyLabel=document.createElement('span');weeklyLabel.textContent='Durchschnitt ausgewählte Woche';
+ const weeklyLabel=document.createElement('span');weeklyLabel.textContent=kind==='burn'?'Durchschnittliche Differenz ausgewählte Woche':'Durchschnitt ausgewählte Woche';
  const weeklyValue=document.createElement('strong');weeklyValue.textContent=weeklyAverage===null?'–':(kind==='burn'&&weeklyAverage>0?'+':'')+fmt(weeklyAverage)+' kcal';
  if(weeklyAverage!==null)weeklyValue.className=kind==='intake'?(weeklyAverage>Number(state.goal)?'bad':'good'):(weeklyAverage>0?'bad':weeklyAverage<0?'good':'');
  const weeklyRight=document.createElement('span');weeklyRight.style.display='flex';weeklyRight.style.flexDirection='column';weeklyRight.style.alignItems='flex-end';weeklyRight.append(weeklyValue);
@@ -308,14 +308,14 @@ function drawAverages(containerId,kind){
   const dates=[];const end=parse(iso(new Date()));
   for(let i=count-1;i>=0;i--){const d=new Date(end);d.setDate(end.getDate()-i);dates.push(iso(d))}
   let vals;
-  if(kind==='intake') vals=dates.map(sum); else vals=dates.map(burnFor).filter(v=>v>0);
+  if(kind==='intake') vals=dates.map(sum); else vals=dates.filter(date=>burnFor(date)>0).map(date=>sum(date)-burnFor(date));
   const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
   const row=document.createElement('div');row.className='average-row';
-  const label=document.createElement('span');label.textContent='Durchschnitt letzte '+count+' Tage';
+  const label=document.createElement('span');label.textContent=kind==='burn'?'Durchschnittliche Differenz letzte '+count+' Tage':'Durchschnitt letzte '+count+' Tage';
   const value=document.createElement('strong');
   value.textContent=avg===null?'–':(kind==='burn'&&avg>0?'+':'')+fmt(avg)+' kcal';
   if(avg!==null)value.className=kind==='intake'?(avg>Number(state.goal)?'bad':'good'):(avg>0?'bad':avg<0?'good':'');
-  const note=document.createElement('small');note.textContent=kind==='burn'?vals.length+' Tage':'pro Tag';
+  const note=document.createElement('small');note.textContent=kind==='burn'?vals.length+' Tage mit Garmin-Daten':'pro Tag';
   const right=document.createElement('span');right.style.display='flex';right.style.flexDirection='column';right.style.alignItems='flex-end';right.style.gap='2px';right.append(value,note);
   row.append(label,right);container.append(row);
  });
