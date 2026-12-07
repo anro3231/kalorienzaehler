@@ -211,19 +211,31 @@ state.habitConfig=cleanHabitConfig(state.habitConfig);
 const visibleHabits=()=>state.habitConfig.filter(h=>h.enabled);
 const $=id=>document.getElementById(id);const fmt=n=>Math.round(n).toLocaleString('de-DE');
 const GARMIN_FUNCTION='https://qqimqcfqxdmhnvzthhvc.supabase.co/functions/v1/garmin-sync';
-let garminPassword='';
-function getGarminPassword(){if(garminPassword)return garminPassword;const value=prompt('Garmin-Synchronisationspasswort eingeben:');if(!value)return null;garminPassword=value;return value}
+const GARMIN_SESSION_KEY='kalorien-garmin-session-v1';
+async function getGarminSession(){
+ let token=localStorage.getItem(GARMIN_SESSION_KEY);
+ if(token)return token;
+ const password=prompt('Garmin-Synchronisationspasswort eingeben:');
+ if(!password)return null;
+ const response=await fetch(GARMIN_FUNCTION,{method:'POST',headers:{'Content-Type':'application/json','x-app-password':password},body:JSON.stringify({action:'create-session'})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.sessionToken)throw new Error(data.error||'Anmeldung fehlgeschlagen.');
+ localStorage.setItem(GARMIN_SESSION_KEY,data.sessionToken);
+ return data.sessionToken;
+}
 let garminSyncInProgress=false;
 async function garminRequest(mode,startDate,endDate){
  if(garminSyncInProgress)return null;
- const password=getGarminPassword();if(!password)return null;
+ let session;
+ try{session=await getGarminSession()}catch(error){alert(error.message);return null}
+ if(!session)return null;
  garminSyncInProgress=true;
  const activeSyncButtons=mode==='weight'?['homeWeightSync']:mode==='activities'?['homeSportSync','sportWeekSync']:[];
  activeSyncButtons.forEach(id=>{const b=$(id);if(b){b.disabled=true;b.classList.add('is-loading');b.setAttribute('aria-busy','true')}});
  const status=$('garminStatus');if(status)status.textContent='Garmin-Daten werden geladen …';
  document.querySelectorAll('#headerGarminSpinner').forEach(x=>x.classList.remove('hidden'));
  try{
-  const response=await fetch(GARMIN_FUNCTION,{method:'POST',headers:{'Content-Type':'application/json','x-app-password':password},body:JSON.stringify({mode,startDate,endDate})});
+  const response=await fetch(GARMIN_FUNCTION,{method:'POST',headers:{'Content-Type':'application/json','x-app-session':session},body:JSON.stringify({mode,startDate,endDate})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||'Garmin-Synchronisierung fehlgeschlagen ('+response.status+').');
   if(data.daily){state.garminDays=state.garminDays||{};data.daily.forEach(x=>{if(x.date)state.garminDays[x.date]=x})}
@@ -240,7 +252,7 @@ async function garminRequest(mode,startDate,endDate){
  }catch(error){if(status)status.textContent=error.message;if($('garminWeightStatus'))$('garminWeightStatus').textContent=error.message;if($('sportStatus'))$('sportStatus').textContent=error.message;alert(error.message);return null}
  finally{garminSyncInProgress=false;activeSyncButtons.forEach(id=>{const b=$(id);if(b){b.disabled=false;b.classList.remove('is-loading');b.removeAttribute('aria-busy')}});document.querySelectorAll('#headerGarminSpinner').forEach(x=>x.classList.add('hidden'))}
 }
-$('garminForget').addEventListener('click',()=>{garminPassword='';$('garminPasswordStatus').textContent='Synchronisationspasswort für diese Sitzung verworfen.'});
+$('garminForget').addEventListener('click',()=>{localStorage.removeItem(GARMIN_SESSION_KEY);$('garminPasswordStatus').textContent='Garmin-Anmeldung auf diesem Gerät gelöscht.'});
 $('garminSync').addEventListener('click',()=>garminRequest('all',iso(new Date(Date.now()-90*86400000)),iso(new Date())));
 $('garminTest').addEventListener('click',()=>{const today=iso(new Date());garminRequest('all',today,today)});
 $('garminQuickSync').addEventListener('click',()=>garminRequest('daily',iso(new Date()),iso(new Date())));
