@@ -296,7 +296,7 @@ function dateRangeLabel(days){return parse(days[0]).toLocaleDateString('de-DE',{
 function drawAverages(containerId,kind){
  const container=$(containerId);container.replaceChildren();
  const today=iso(new Date()),elapsedDays=weekDaysForOffset(weekOffset).filter(date=>date<=today);
- const weeklyValues=kind==='intake'?elapsedDays.map(sum):elapsedDays.filter(date=>burnFor(date)>0).map(date=>sum(date)-burnFor(date));
+ const weeklyValues=kind==='intake'?elapsedDays.filter(date=>labels.some(k=>day(date)[k]!==undefined)).map(sum):elapsedDays.filter(date=>burnFor(date)>0).map(date=>sum(date)-burnFor(date));
  const weeklyAverage=weeklyValues.length?weeklyValues.reduce((a,b)=>a+b,0)/weeklyValues.length:null;
  const weeklyRow=document.createElement('div');weeklyRow.className='average-row';
  const weeklyLabel=document.createElement('span');weeklyLabel.textContent=kind==='burn'?'Durchschnittliche Differenz ausgewählte Woche':'Durchschnitt ausgewählte Woche';
@@ -308,26 +308,26 @@ function drawAverages(containerId,kind){
   const dates=[];const end=parse(iso(new Date()));
   for(let i=count-1;i>=0;i--){const d=new Date(end);d.setDate(end.getDate()-i);dates.push(iso(d))}
   let vals;
-  if(kind==='intake') vals=dates.map(sum); else vals=dates.filter(date=>burnFor(date)>0).map(date=>sum(date)-burnFor(date));
+  if(kind==='intake') vals=dates.filter(date=>labels.some(k=>day(date)[k]!==undefined)).map(sum); else vals=dates.filter(date=>burnFor(date)>0).map(date=>sum(date)-burnFor(date));
   const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
   const row=document.createElement('div');row.className='average-row';
   const label=document.createElement('span');label.textContent=kind==='burn'?'Durchschnittliche Differenz letzte '+count+' Tage':'Durchschnitt letzte '+count+' Tage';
   const value=document.createElement('strong');
   value.textContent=avg===null?'–':(kind==='burn'&&avg>0?'+':'')+fmt(avg)+' kcal';
   if(avg!==null)value.className=kind==='intake'?(avg>Number(state.goal)?'bad':'good'):(avg>0?'bad':avg<0?'good':'');
-  const note=document.createElement('small');note.textContent=kind==='burn'?vals.length+' Tage mit Garmin-Daten':'pro Tag';
+  const note=document.createElement('small');note.textContent=kind==='burn'?vals.length+' Tage mit Garmin-Daten':vals.length+' Tage mit Einträgen';
   const right=document.createElement('span');right.style.display='flex';right.style.flexDirection='column';right.style.alignItems='flex-end';right.style.gap='2px';right.append(value,note);
   row.append(label,right);container.append(row);
  });
  const dates90=[];const end90=parse(iso(new Date()));
  for(let i=89;i>=0;i--){const d=new Date(end90);d.setDate(end90.getDate()-i);dates90.push(iso(d))}
- const values90=kind==='intake'?dates90.map(sum):dates90.filter(date=>burnFor(date)>0).map(date=>sum(date)-burnFor(date));
+ const values90=kind==='intake'?dates90.filter(date=>labels.some(k=>day(date)[k]!==undefined)).map(sum):dates90.filter(date=>burnFor(date)>0).map(date=>sum(date)-burnFor(date));
  const average90=values90.length?values90.reduce((a,b)=>a+b,0)/values90.length:null;
  const row90=document.createElement('div');row90.className='average-row';
  const label90=document.createElement('span');label90.textContent=kind==='intake'?'Durchschnitt Aufnahme letzte 90 Tage':'Durchschnittliche Differenz letzte 90 Tage';
  const value90=document.createElement('strong');value90.textContent=average90===null?'–':(kind==='burn'&&average90>0?'+':'')+fmt(average90)+' kcal';
  if(average90!==null&&kind==='burn')value90.className=average90>0?'bad':average90<0?'good':'';
- const note90=document.createElement('small');note90.textContent=kind==='burn'?values90.length+' Tage mit Garmin-Daten':'pro Tag';
+ const note90=document.createElement('small');note90.textContent=kind==='burn'?values90.length+' Tage mit Garmin-Daten':values90.length+' Tage mit Einträgen';
  const right90=document.createElement('span');right90.style.display='flex';right90.style.flexDirection='column';right90.style.alignItems='flex-end';right90.style.gap='2px';right90.append(value90,note90);
  row90.append(label90,right90);container.append(row90);
 }
