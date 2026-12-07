@@ -407,7 +407,7 @@ function weightSyncStartDate(){
  return iso(start);
 }
 function syncLatestWeights(){return garminRequest('weight',weightSyncStartDate(),iso(new Date()))}
-$('syncGarminWeight').onclick=syncLatestWeights;
+
 $('homeWeightSync').onclick=syncLatestWeights;
 $('weightSyncIcon').onclick=syncLatestWeights;
 $('homeSportSync').onclick=()=>{const days=weekDaysForOffset(0);garminRequest('activities',days[0],days[6])};
