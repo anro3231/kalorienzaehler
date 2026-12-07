@@ -215,10 +215,10 @@ async function garminRequest(mode,startDate,endDate){
  finally{document.querySelectorAll('#headerGarminSpinner').forEach(x=>x.classList.add('hidden'))}
 }
 $('garminForget').addEventListener('click',()=>{garminPassword='';$('garminPasswordStatus').textContent='Synchronisationspasswort für diese Sitzung verworfen.'});
-$('garminSync').addEventListener('click',()=>garminRequest('all',iso(new Date(Date.now()-90*86400000)),iso(new Date())));
-$('garminQuickSync').addEventListener('click',()=>garminRequest('all',iso(new Date(Date.now()-30*86400000)),iso(new Date())));
-$('burnWeekSync').addEventListener('click',()=>garminRequest('all',weekDaysForOffset(weekOffset)[0],weekDaysForOffset(weekOffset)[6]));
-$('sportWeekSync').addEventListener('click',()=>garminRequest('all',weekDaysForOffset(weekOffset)[0],weekDaysForOffset(weekOffset)[6]));
+$('garminSync').addEventListener('click',()=>garminRequest('all',iso(new Date()),iso(new Date())));
+$('garminQuickSync').addEventListener('click',()=>garminRequest('all',iso(new Date()),iso(new Date())));
+$('burnWeekSync').addEventListener('click',()=>garminRequest('all',iso(new Date()),iso(new Date())));
+$('sportWeekSync').addEventListener('click',()=>garminRequest('all',iso(new Date()),iso(new Date())));
 function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}function parse(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)}const todayKey=iso(new Date());const latestLoggedDate=Object.keys(state.days).filter(k=>/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(k)&&k<=todayKey&&labels.some(meal=>Number(state.days[k]?.[meal])>0)).sort().pop();let chosen=todayKey,period=7;function save(){localStorage.setItem(KEY,JSON.stringify(state))}function day(s){return state.days[s]||{}}function sum(s){return labels.reduce((n,k)=>n+(Number(day(s)[k])||0),0)}function burnFor(s){return Number(state.garminDays?.[s]?.totalKilocalories)||0}function sportFor(days){const keys=new Set(days);return Object.values(state.garminActivities||{}).filter(a=>keys.has(a.date))}function drawHabits(){
  const container=$('habitChecks');container.replaceChildren();
  const shown=visibleHabits();
@@ -352,7 +352,7 @@ $('intakeTodayWeek').onclick=currentWeek;$('burnTodayWeek').onclick=currentWeek;
 function setChartTab(which){const panels={intake:'intakePanel',burn:'burnPanel',sport:'sportPanel',habits:'habitStatsSection'};Object.entries(panels).forEach(([key,id])=>$(id).classList.toggle('hidden',key!==which));const buttons={intake:'showIntakeChart',burn:'showBurnChart',sport:'showSportChart',habits:'showHabitChart'};Object.entries(buttons).forEach(([key,id])=>{$(id).classList.toggle('active',key===which);$(id).setAttribute('aria-pressed',String(key===which))});if(which==='sport')loadSportActivities();if(which==='habits')drawHabitStats()}
 $('showIntakeChart').onclick=()=>setChartTab('intake');$('showBurnChart').onclick=()=>setChartTab('burn');$('showSportChart').onclick=()=>setChartTab('sport');$('showHabitChart').onclick=()=>setChartTab('habits');$('homeSportOpen').onclick=()=>{tab('history');setChartTab('sport')};
 
-$('syncGarminWeight').onclick=()=>garminRequest('all',iso(new Date(Date.now()-365*86400000)),iso(new Date()));
+$('syncGarminWeight').onclick=()=>garminRequest('all',iso(new Date()),iso(new Date()));
 function drawWeight(){
  const entries=Object.entries(state.weights||{}).filter(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Number(v))&&Number(v)>0).sort((a,b)=>a[0].localeCompare(b[0]));
  const latest=entries.at(-1),first=entries[0],goal=Number(state.weightGoal)||0;
