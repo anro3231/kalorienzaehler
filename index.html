@@ -382,9 +382,8 @@ function renderSportActivities(days=weekDaysForOffset(weekOffset)){
   const row=document.createElement('article');row.className='sport-activity';
   const main=document.createElement('div');main.className='sport-activity-main';
   const title=document.createElement('strong');title.textContent=a.name||a.sport||'Training';
-  const kind=document.createElement('span');kind.className='sport-activity-kind';kind.textContent=a.sport&&a.sport!==(a.name||'')?a.sport:'Garmin Connect';
   const date=document.createElement('small');const stamp=new Date(a.startTimeLocal||a.date+'T12:00:00');date.textContent=Number.isNaN(stamp.getTime())?String(a.date||''):stamp.toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'});
-  main.append(title,kind,date);
+  main.append(title,date);
   const stats=document.createElement('div');stats.className='sport-activity-stats';
   const calories=document.createElement('strong');calories.textContent=fmt(a.calories||0)+' kcal';
   const duration=document.createElement('span');duration.textContent=formatSportDuration(a.duration);
