@@ -326,7 +326,7 @@ function drawAverages(containerId,kind){
  const row90=document.createElement('div');row90.className='average-row';
  const label90=document.createElement('span');label90.textContent=kind==='intake'?'Durchschnitt Aufnahme letzte 90 Tage':'Durchschnittliche Differenz letzte 90 Tage';
  const value90=document.createElement('strong');value90.textContent=average90===null?'–':(kind==='burn'&&average90>0?'+':'')+fmt(average90)+' kcal';
- if(average90!==null&&kind==='burn')value90.className=average90>0?'bad':average90<0?'good':'';
+ if(average90!==null)value90.className=kind==='intake'?(average90>Number(state.goal)?'bad':'good'):(average90>0?'bad':average90<0?'good':'');
  const note90=document.createElement('small');note90.textContent=kind==='burn'?values90.length+' Tage mit Garmin-Daten':values90.length+' Tage mit Einträgen';
  const right90=document.createElement('span');right90.style.display='flex';right90.style.flexDirection='column';right90.style.alignItems='flex-end';right90.style.gap='2px';right90.append(value90,note90);
  row90.append(label90,right90);container.append(row90);
