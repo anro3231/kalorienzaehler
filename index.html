@@ -237,7 +237,7 @@ body.simple-mode .tabs>div{gap:8px}
 </div>
 <div id="sportYearView" class="hidden">
 <div class="chart-panel-heading"><h2>Jahresübersicht</h2></div>
-<div class="sport-year-row"><label for="sportPeriodSelect">Zeitraum</label><select id="sportPeriodSelect" aria-label="Zeitraum der Sportauswertung"><option value="year">Jahr</option><option value="6m">Letzte 6 Monate</option><option value="12m">Letzte 12 Monate</option><option value="month">Einzelner Monat</option></select><select id="sportYearSelect" aria-label="Sportstatistik Jahr"></select><select id="sportMonthSelect" aria-label="Monat dieses Jahres" class="hidden"></select><button id="sportYearSync" class="home-sync-icon" type="button" aria-label="Sportdaten für den Zeitraum von Garmin aktualisieren" title="Sportdaten für den Zeitraum von Garmin aktualisieren">↻</button></div>
+<div class="sport-year-row"><label for="sportPeriodSelect">Zeitraum</label><select id="sportPeriodSelect" aria-label="Zeitraum der Sportauswertung"><option value="year">Ganzes Jahr</option><option value="month">Einzelner Monat</option></select><select id="sportYearSelect" aria-label="Sportstatistik Jahr"></select><select id="sportMonthSelect" aria-label="Monat dieses Jahres" class="hidden"></select><button id="sportYearSync" class="home-sync-icon" type="button" aria-label="Sportdaten für den Zeitraum von Garmin aktualisieren" title="Sportdaten für den Zeitraum von Garmin aktualisieren">↻</button></div>
 <p class="subtle" id="sportYearStatus" aria-live="polite">Jahresübersicht aus den gespeicherten Garmin-Aktivitäten.</p>
 <div class="sport-year-list" id="sportYearList"></div>
 <div class="sport-metrics"><div class="sport-metric"><span>Einheiten</span><strong id="sportYearCount">0</strong></div><div class="sport-metric"><span>Gesamtdauer</span><strong id="sportYearDuration">0 h</strong></div><div class="sport-metric"><span>Gesamtkalorien</span><strong id="sportYearCalories">0 kcal</strong></div></div>
@@ -489,13 +489,10 @@ function sportActivitySubName(a,categoryKey){
 }
 function sportYearRange(){
  const now=new Date(),period=$('sportPeriodSelect').value||'year',year=Number($('sportYearSelect').value)||now.getFullYear();
- if(period==='6m'||period==='12m'){
-  const start=new Date(now.getFullYear(),now.getMonth()-(period==='6m'?5:11),1);
-  return {start:isoDay(start),end:isoDay(now),label:period==='6m'?'Letzte 6 Monate':'Letzte 12 Monate'};
  }
  if(period==='month'){
   const month=Number($('sportMonthSelect').value)||now.getMonth()+1;
-  const start=new Date(now.getFullYear(),month-1,1),end=new Date(now.getFullYear(),month,0);
+  const start=new Date(year,month-1,1),end=new Date(year,month,0);
   return {start:isoDay(start),end:isoDay(end),label:start.toLocaleDateString('de-DE',{month:'long',year:'numeric'})};
  }
  return {start:year+'-01-01',end:year+'-12-31',label:'Jahr '+year};
@@ -568,7 +565,7 @@ function refreshSportYear(){
 }
 function updateSportYearControls(){
  const period=$('sportPeriodSelect').value;
- $('sportYearSelect').classList.toggle('hidden',period==='6m'||period==='12m'||period==='month');
+ $('sportYearSelect').classList.remove('hidden');
  $('sportMonthSelect').classList.toggle('hidden',period!=='month');
  refreshSportYear();
 }
@@ -584,11 +581,14 @@ function initSportYear(){
  for(let m=1;m<=12;m++){const option=document.createElement('option');option.value=String(m);option.textContent=new Date(current,m-1,1).toLocaleDateString('de-DE',{month:'long'});monthSelect.append(option)}
  monthSelect.value=previousMonth;
  const periodSelect=$('sportPeriodSelect');
- periodSelect.onchange=updateSportYearControls;\n periodSelect.setAttribute('onchange','updateSportYearControls()');
+ periodSelect.onchange=updateSportYearControls;
+ periodSelect.setAttribute('onchange','updateSportYearControls()');
  periodSelect.oninput=updateSportYearControls;
- select.onchange=refreshSportYear;\n select.setAttribute('onchange','refreshSportYear()');
+ select.onchange=refreshSportYear;
+ select.setAttribute('onchange','refreshSportYear()');
  select.oninput=renderSportYear;
- monthSelect.onchange=refreshSportYear;\n monthSelect.setAttribute('onchange','refreshSportYear()');
+ monthSelect.onchange=refreshSportYear;
+ monthSelect.setAttribute('onchange','refreshSportYear()');
  monthSelect.oninput=renderSportYear;
  updateSportYearControls();
 }
