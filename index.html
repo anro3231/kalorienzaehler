@@ -416,7 +416,8 @@ function sportDistanceKm(a){
 }
 function sportLegacyActivityName(a){
  const valid=v=>v!==null&&v!==undefined&&String(v).trim()!==''&&!/^(undefined|null)$/i.test(String(v).trim());
- return valid(a.name)?String(a.name).trim():valid(a.sport)?String(a.sport).trim():'Training';
+ // Wochenansicht zeigt den individuellen Aktivitätsnamen, nicht die Sport-Oberkategorie.
+ return valid(a.activityName)?String(a.activityName).trim():valid(a.name)?String(a.name).trim():valid(a.sport)?String(a.sport).trim():'Training';
 }
 function sportActivityPresentation(a){
  // Garmin-Untertypen in gemeinsame Sport-Oberkategorien gruppieren.
