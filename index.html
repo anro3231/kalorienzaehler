@@ -414,11 +414,12 @@ function renderSportYear(){
  $('sportYearStatus').textContent=items.length?items.length+' Garmin-Aktivitäten im Jahr '+year+'.':'Noch keine Garmin-Aktivitäten für '+year+' gespeichert. Über „Jahr synchronisieren“ kannst du die Daten abrufen.';
 }
 function initSportYear(){
- const select=$('sportYearSelect'),current=new Date().getFullYear(),years=new Set([current]);
+ const select=$('sportYearSelect'),current=new Date().getFullYear(),previous=select.value,years=new Set();
+ for(let y=current;y>=2010;y--)years.add(y);
  Object.values(state.garminActivities||{}).forEach(a=>{const y=Number(String(a.date||a.startTimeLocal||'').slice(0,4));if(y>=2000&&y<=current)years.add(y)});
  select.replaceChildren();
  [...years].sort((a,b)=>b-a).forEach(y=>{const option=document.createElement('option');option.value=String(y);option.textContent=String(y);select.append(option)});
- select.value=String(current);
+ select.value=years.has(Number(previous))?previous:String(current);
  select.onchange=renderSportYear;
  renderSportYear();
 }
