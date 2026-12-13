@@ -434,9 +434,8 @@ function sportActivityPresentation(a){
  if(kind==='bike')return {key:'bike',label:'🚴 Radfahren'};
  if(kind==='run')return {key:'run',label:'🏃 Laufen'};
  if(kind==='tennis')return {key:'tennis',label:'🎾 Tennis'};
-  const fallback=candidates.find(v=>v!=='undefined'&&v!=='null')||'sonstiges';
-  if(fallback==='sonstiges')return {key:'sonstiges',label:'🏅 Sonstiges'};
-  return {key:raw,label:'🏅 '+fallback.replace(/_/g,' ').replace(/\b\w/g,c=>c.toLocaleUpperCase('de-AT'))};
+  // Unbekannte Garmin-Aktivitätstypen dürfen niemals als "undefined" erscheinen.
+  return {key:'sonstiges',label:'🏅 Sonstiges'};
 }
 function sportYearItems(year){
  return Object.values(state.garminActivities||{}).filter(a=>String(a.date||a.startTimeLocal||'').slice(0,4)===String(year));
