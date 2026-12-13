@@ -460,6 +460,18 @@ function sportActivityPresentation(a){
  if(raw)return {key:'sonstiges:'+raw,label:'🏅 '+raw.replace(/\\b\\w/g,c=>c.toUpperCase())};
  return {key:'sonstiges',label:'🏅 Sonstiges'};
 }
+function sportActivitySubName(a,categoryKey){
+ const fields=[a?.activityType?.typeName,a?.activityType?.description,a?.activityType?.activityTypeName,a?.activityType?.typeKey,a?.activityTypeKey,a?.sport,a?.activityName,a?.name];
+ const generic=/^(cycling|biking|bike|running|run|tennis|swimming|walking|strength training|strength|hiking|soccer|football|skiing|other|generic|unknown)$/i;
+ for(const value of fields){
+  if(value===null||value===undefined)continue;
+  const raw=String(value).trim().replace(/[_-]+/g,' ').replace(/\\s+/g,' ');
+  if(!raw||/^(undefined|null)$/i.test(raw)||generic.test(raw))continue;
+  const p=sportActivityPresentation({activityType:{typeKey:raw}});
+  if(p.key===categoryKey)return raw.replace(/\\b\\w/g,c=>c.toUpperCase());
+ }
+ return 'Nicht näher bezeichnet';
+}
 function sportYearItems(year){
  return Object.values(state.garminActivities||{}).filter(a=>String(a.date||a.startTimeLocal||'').slice(0,4)===String(year));
 }
@@ -467,10 +479,14 @@ let sportYearSort={key:'seconds',direction:-1};
 function renderSportYear(){
  const year=Number($('sportYearSelect').value)||new Date().getFullYear(),items=sportYearItems(year),groups=new Map();
  const dec=n=>Math.round(n).toLocaleString('de-AT')+' km';
+ const addTotals=(g,a)=>{g.seconds+=Number(a.duration)||0;g.calories+=Number(a.calories)||0;g.km+=sportDistanceKm(a);g.count++};
  items.forEach(a=>{
   const presentation=sportActivityPresentation(a),label=presentation.label,key=presentation.key;
-  if(!groups.has(key))groups.set(key,{label,km:0,seconds:0,calories:0,count:0});
-  const g=groups.get(key);g.seconds+=Number(a.duration)||0;g.calories+=Number(a.calories)||0;g.km+=sportDistanceKm(a);g.count++;
+  if(!groups.has(key))groups.set(key,{label,key,km:0,seconds:0,calories:0,count:0,subgroups:new Map()});
+  const g=groups.get(key);addTotals(g,a);
+  const subName=sportActivitySubName(a,key);
+  if(!g.subgroups.has(subName))g.subgroups.set(subName,{label:subName,km:0,seconds:0,calories:0,count:0});
+  addTotals(g.subgroups.get(subName),a);
  });
  const list=$('sportYearList');list.replaceChildren();
  const columns=[['label','Aktivität'],['km','Kilometer'],['seconds','Dauer'],['calories','Kalorien'],['count','Einheiten']];
@@ -491,8 +507,18 @@ function renderSportYear(){
  });
  ordered.forEach(g=>{
   const tr=document.createElement('tr');
-  const values=[g.label,dec(g.km),formatSportDuration(g.seconds),Math.round(g.calories).toLocaleString('de-AT'),String(g.count)];
-  values.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td)});
+  const first=document.createElement('td');first.textContent=g.label;
+  const details=document.createElement('details');details.className='sport-year-subactivities';
+  const summary=document.createElement('summary');summary.textContent='Unteraktivitäten anzeigen';details.append(summary);
+  const subTable=document.createElement('table');subTable.className='sport-year-subtable';
+  const subBody=document.createElement('tbody');
+  [...g.subgroups.values()].sort((x,y)=>y.seconds-x.seconds).forEach(sub=>{
+   const row=document.createElement('tr');
+   [sub.label,dec(sub.km),formatSportDuration(sub.seconds),Math.round(sub.calories).toLocaleString('de-AT'),String(sub.count)].forEach(value=>{const cell=document.createElement('td');cell.textContent=value;row.append(cell)});
+   subBody.append(row);
+  });
+  subTable.append(subBody);details.append(subTable);first.append(details);tr.append(first);
+  [dec(g.km),formatSportDuration(g.seconds),Math.round(g.calories).toLocaleString('de-AT'),String(g.count)].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td)});
   tbody.append(tr);
  });
  table.append(tbody);list.append(table);
