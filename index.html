@@ -414,6 +414,10 @@ function sportDistanceKm(a){
  const meters=Number(a.distanceInMeters??a.distance);
  return Number.isFinite(meters)&&meters>=0?meters/1000:0;
 }
+function sportLegacyActivityName(a){
+ const valid=v=>v!==null&&v!==undefined&&String(v).trim()!==''&&!/^(undefined|null)$/i.test(String(v).trim());
+ return valid(a.name)?String(a.name).trim():valid(a.sport)?String(a.sport).trim():'Training';
+}
 function sportActivityPresentation(a){
  // Garmin liefert den konkreten Aktivitätsnamen in name; activityType enthält
  // zusätzlich die standardisierte Sportart. Beides einzeln auswerten.
@@ -469,7 +473,7 @@ function renderSportYear(){
  const year=Number($('sportYearSelect').value)||new Date().getFullYear(),items=sportYearItems(year),groups=new Map();
  const dec=n=>Math.round(n).toLocaleString('de-AT')+' km';
  items.forEach(a=>{
-  const presentation=sportActivityPresentation(a),key=presentation.key,label=presentation.label;
+  const label=sportLegacyActivityName(a),key=label.toLocaleLowerCase('de').replace(/\\s+/g,' ').trim();
   if(!groups.has(key))groups.set(key,{label,km:0,seconds:0,calories:0,count:0});
   const g=groups.get(key);g.seconds+=Number(a.duration)||0;g.calories+=Number(a.calories)||0;g.km+=sportDistanceKm(a);g.count++;
  });
@@ -523,7 +527,7 @@ function renderSportActivities(days=weekDaysForOffset(weekOffset)){
  items.forEach(a=>{
   const row=document.createElement('article');row.className='sport-activity';
   const main=document.createElement('div');main.className='sport-activity-main';
-  const title=document.createElement('strong');title.textContent=sportActivityPresentation(a).label;
+  const title=document.createElement('strong');title.textContent=sportLegacyActivityName(a);
   const date=document.createElement('small');const stamp=new Date(a.startTimeLocal||a.date+'T12:00:00');date.textContent=Number.isNaN(stamp.getTime())?String(a.date||''):stamp.toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'long',hour:'2-digit',minute:'2-digit'});
   main.append(title,date);
   const stats=document.createElement('div');stats.className='sport-activity-stats';
