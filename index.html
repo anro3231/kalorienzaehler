@@ -462,16 +462,8 @@ function sportActivityPresentation(a){
  return {key:'sonstiges',label:'🏅 Sonstiges'};
 }
 function sportActivitySubName(a,categoryKey){
- const fields=[a?.activityType?.typeName,a?.activityType?.description,a?.activityType?.activityTypeName,a?.activityType?.typeKey,a?.activityTypeKey,a?.sport,a?.activityName,a?.name];
- const generic=/^(cycling|biking|bike|running|run|tennis|swimming|walking|strength training|strength|hiking|soccer|football|skiing|other|generic|unknown)$/i;
- for(const value of fields){
-  if(value===null||value===undefined)continue;
-  const raw=String(value).trim().replace(/[_-]+/g,' ').replace(/\\s+/g,' ');
-  if(!raw||/^(undefined|null)$/i.test(raw)||generic.test(raw))continue;
-  const p=sportActivityPresentation({activityType:{typeKey:raw}});
-  if(p.key===categoryKey)return raw.replace(/\\b\\w/g,c=>c.toUpperCase());
- }
- return 'Nicht näher bezeichnet';
+ // Exakt dieselbe Bezeichnung und Feld-Priorität wie in der Wochenübersicht.
+ return sportLegacyActivityName(a);
 }
 function sportYearItems(year){
  return Object.values(state.garminActivities||{}).filter(a=>String(a.date||a.startTimeLocal||'').slice(0,4)===String(year));
