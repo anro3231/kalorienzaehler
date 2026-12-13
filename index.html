@@ -578,6 +578,13 @@ function initSportYear(){
  monthSelect.replaceChildren();
  for(let m=1;m<=12;m++){const option=document.createElement('option');option.value=String(m);option.textContent=new Date(current,m-1,1).toLocaleDateString('de-DE',{month:'long'});monthSelect.append(option)}
  monthSelect.value=previousMonth;
+ const periodSelect=$('sportPeriodSelect');
+ periodSelect.onchange=updateSportYearControls;
+ periodSelect.oninput=updateSportYearControls;
+ select.onchange=renderSportYear;
+ select.oninput=renderSportYear;
+ monthSelect.onchange=renderSportYear;
+ monthSelect.oninput=renderSportYear;
  updateSportYearControls();
 }
 document.addEventListener('change',event=>{
