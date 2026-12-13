@@ -559,7 +559,7 @@ function renderSportYear(){
  $('sportYearCount').textContent=String(items.length);
  $('sportYearDuration').textContent=formatSportDuration(items.reduce((n,a)=>n+(Number(a.duration)||0),0));
  $('sportYearCalories').textContent=Math.round(items.reduce((n,a)=>n+(Number(a.calories)||0),0)).toLocaleString('de-AT')+' kcal';
- $('sportYearStatus').textContent=items.length?'Auswertung: '+range.label+' ('+new Date(range.start+'T12:00:00').toLocaleDateString('de-DE')+' – '+new Date(range.end+'T12:00:00').toLocaleDateString('de-DE')+').':'Keine Garmin-Aktivitäten für '+range.label+' gespeichert. Über ↻ kannst du die Daten abrufen.';
+ $('sportYearStatus').textContent=items.length?'Auswertung: '+range.label+' ('+new Date(range.start+'T12:00:00').toLocaleDateString('de-DE')+' – '+new Date(range.end+'T12:00:00').toLocaleDateString('de-DE')+').':'Keine Garmin-Aktivitäten für '+range.label+' ('+new Date(range.start+'T12:00:00').toLocaleDateString('de-DE')+' – '+new Date(range.end+'T12:00:00').toLocaleDateString('de-DE')+'). Über ↻ kannst du die Daten abrufen.';
 }
 function initSportYear(){
  const select=$('sportYearSelect'),current=new Date().getFullYear(),previous=select.value,years=new Set();
@@ -572,8 +572,10 @@ function initSportYear(){
  monthSelect.replaceChildren();
  for(let m=1;m<=12;m++){const option=document.createElement('option');option.value=String(m);option.textContent=new Date(current,m-1,1).toLocaleDateString('de-DE',{month:'long'});monthSelect.append(option)}
  monthSelect.value=previousMonth;
- const updateControls=()=>{const period=$('sportPeriodSelect').value;$('sportYearSelect').classList.toggle('hidden',period==='6m'||period==='12m');$('sportMonthSelect').classList.toggle('hidden',period!=='month');renderSportYear()};
- $('sportPeriodSelect').onchange=updateControls;
+ const periodSelect=$('sportPeriodSelect');
+ const updateControls=()=>{const period=periodSelect.value;$('sportYearSelect').classList.toggle('hidden',period==='6m'||period==='12m');$('sportMonthSelect').classList.toggle('hidden',period!=='month');renderSportYear()};
+ periodSelect.onchange=null;periodSelect.oninput=null;
+ periodSelect.addEventListener('change',updateControls);periodSelect.addEventListener('input',updateControls);
  select.onchange=renderSportYear;monthSelect.onchange=renderSportYear;
  updateControls();
 }
