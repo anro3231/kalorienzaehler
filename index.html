@@ -451,7 +451,7 @@ function renderSportYear(){
   const g=groups.get(key);g.seconds+=Number(a.duration)||0;g.calories+=Number(a.calories)||0;g.km+=sportDistanceKm(a);g.count++;
  });
  const list=$('sportYearList');list.replaceChildren();
- const columns=[['label','Aktivität'],['km','Kilometer'],['seconds','Dauer'],['calories','Kalorien'],['count','Einheiten']];
+ const columns=[['label','Aktivität'],['km','Kilometer'],['seconds','Dauer'],['calories','Kalorien']];
  const table=document.createElement('table');table.className='sport-year-table';
  const thead=document.createElement('thead'),headRow=document.createElement('tr');
  columns.forEach(([key,label])=>{
@@ -469,7 +469,7 @@ function renderSportYear(){
  });
  ordered.forEach(g=>{
   const tr=document.createElement('tr');
-  const values=[g.label,dec(g.km)+' km',formatSportDuration(g.seconds),Math.round(g.calories).toLocaleString('de-AT')+' kcal',String(g.count)];
+  const values=[g.label,dec(g.km)+' km',formatSportDuration(g.seconds),Math.round(g.calories).toLocaleString('de-AT')+' kcal'];
   values.forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td)});
   tbody.append(tr);
  });
