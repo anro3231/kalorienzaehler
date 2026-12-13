@@ -473,7 +473,7 @@ function renderSportYear(){
  const year=Number($('sportYearSelect').value)||new Date().getFullYear(),items=sportYearItems(year),groups=new Map();
  const dec=n=>Math.round(n).toLocaleString('de-AT')+' km';
  items.forEach(a=>{
-  const label=sportLegacyActivityName(a),key=label.toLocaleLowerCase('de').replace(/\s+/g,' ').trim();
+  const presentation=sportActivityPresentation(a),label=presentation.label,key=presentation.key;
   if(!groups.has(key))groups.set(key,{label,km:0,seconds:0,calories:0,count:0});
   const g=groups.get(key);g.seconds+=Number(a.duration)||0;g.calories+=Number(a.calories)||0;g.km+=sportDistanceKm(a);g.count++;
  });
