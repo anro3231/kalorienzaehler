@@ -419,40 +419,46 @@ function sportLegacyActivityName(a){
  return valid(a.name)?String(a.name).trim():valid(a.sport)?String(a.sport).trim():'Training';
 }
 function sportActivityPresentation(a){
- // Originale Garmin-Bezeichnung anzeigen; nur das passende Symbol wird erkannt.
+ // Garmin-Untertypen in gemeinsame Sport-Oberkategorien gruppieren.
  const candidates=[a?.activityType?.typeKey,a?.activityTypeKey,a?.activityType?.typeName,a?.sport,a?.activityName,a?.name]
   .filter(v=>v!==null&&v!==undefined&&String(v).trim()&&!/^(undefined|null)$/i.test(String(v).trim()))
-  .map(v=>String(v).trim().replace(/[_-]+/g,' ').replace(/\s+/g,' '));
- const icons=[
-  [/(skate ski|cross country ski|classic ski|langlauf)/i,'⛷️'],
-  [/(soccer|football|fussball)/i,'⚽'],
-  [/(strength|weight training|krafttraining)/i,'🏋️'],
-  [/(hiking|hike|wandern)/i,'🥾'],
-  [/(padel|tennis)/i,'🎾'],
-  [/(swim|schwimmen)/i,'🏊'],
-  [/(walk|gehen)/i,'🚶'],
-  [/yoga/i,'🧘'],
-  [/(rowing|rudern)/i,'🚣'],
-  [/(elliptical|indoor cardio|crosstrainer)/i,'🏃'],
-  [/basketball/i,'🏀'],[/golf/i,'⛳'],
-  [/snowboard/i,'🏂'],[/(skiing|skifahren)/i,'🎿'],
-  [/(climbing|klettern)/i,'🧗'],
-  [/(kayak|canoe|kajak|kanu)/i,'🛶'],
-  [/(dance|tanzen)/i,'💃'],[/pilates/i,'🧘'],
-  [/(paddle|stand up paddle|sup)/i,'🏄'],
-  [/(boxing|boxen)/i,'🥊'],[/badminton/i,'🏸'],[/volleyball/i,'🏐'],
-  [/(table tennis|ping pong|tischtennis)/i,'🏓'],
-  [/(ice skating|inline skating|eislaufen)/i,'⛸️'],
-  [/(horse|equestrian|reiten)/i,'🐎'],
-  [/(running|street run|track run|trail run|treadmill run|jog|laufen)/i,'🏃'],
-  [/(cycling|biking|bike|radfahren)/i,'🚴']
+  .map(v=>String(v).trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' '));
+ const categories=[
+  {re:/(road bike|road biking|mountain bik|gravel bik|indoor cycl|virtual cycl|spin|cycling|biking|bike|radfahr)/i,key:'radfahren',name:'Radfahren',icon:'🚴'},
+  {re:/(running|run |street run|track run|trail run|treadmill run|jog|laufen)/i,key:'laufen',name:'Laufen',icon:'🏃'},
+  {re:/(tennis|padel)/i,key:'tennis',name:'Tennis',icon:'🎾'},
+  {re:/(swim|schwimm)/i,key:'schwimmen',name:'Schwimmen',icon:'🏊'},
+  {re:/(walk|gehen)/i,key:'gehen',name:'Gehen',icon:'🚶'},
+  {re:/(strength|weight train|krafttraining)/i,key:'krafttraining',name:'Krafttraining',icon:'🏋️'},
+  {re:/(hiking|hike|wandern)/i,key:'wandern',name:'Wandern',icon:'🥾'},
+  {re:/(soccer|football|fussball)/i,key:'fussball',name:'Fußball',icon:'⚽'},
+  {re:/(cross country ski|classic ski|skate ski|langlauf)/i,key:'langlaufen',name:'Langlaufen',icon:'⛷️'},
+  {re:/(skiing|ski fahr|skifahren)/i,key:'skifahren',name:'Skifahren',icon:'🎿'},
+  {re:/snowboard/i,key:'snowboarden',name:'Snowboarden',icon:'🏂'},
+  {re:/(rowing|rudern)/i,key:'rudern',name:'Rudern',icon:'🚣'},
+  {re:/(elliptical|indoor cardio|crosstrainer)/i,key:'crosstrainer',name:'Crosstrainer',icon:'🏃'},
+  {re:/yoga/i,key:'yoga',name:'Yoga',icon:'🧘'},
+  {re:/pilates/i,key:'pilates',name:'Pilates',icon:'🧘'},
+  {re:/basketball/i,key:'basketball',name:'Basketball',icon:'🏀'},
+  {re:/golf/i,key:'golf',name:'Golf',icon:'⛳'},
+  {re:/(climbing|klettern)/i,key:'klettern',name:'Klettern',icon:'🧗'},
+  {re:/(kayak|canoe|kajak|kanu)/i,key:'paddeln',name:'Kajak / Kanu',icon:'🛶'},
+  {re:/(dance|tanzen)/i,key:'tanzen',name:'Tanzen',icon:'💃'},
+  {re:/(paddle|stand up paddle|sup)/i,key:'paddeln',name:'Stand-up-Paddling',icon:'🏄'},
+  {re:/(boxing|boxen)/i,key:'boxen',name:'Boxen',icon:'🥊'},
+  {re:/badminton/i,key:'badminton',name:'Badminton',icon:'🏸'},
+  {re:/volleyball/i,key:'volleyball',name:'Volleyball',icon:'🏐'},
+  {re:/(table tennis|ping pong|tischtennis)/i,key:'tischtennis',name:'Tischtennis',icon:'🏓'},
+  {re:/(ice skating|inline skating|eislaufen)/i,key:'eislaufen',name:'Eislaufen',icon:'⛸️'},
+  {re:/(horse|equestrian|reiten)/i,key:'reiten',name:'Reiten',icon:'🐎'}
  ];
  for(const raw of candidates){
-  const icon=icons.find(([re])=>re.test(raw))?.[1]||'🏅';
-  const display=raw.replace(/\b\w/g,c=>c.toUpperCase());
-  return {key:raw.toLowerCase(),label:display+' '+icon};
+  const category=categories.find(c=>c.re.test(raw));
+  if(category)return {key:category.key,label:category.icon+' '+category.name};
  }
- return {key:'sonstiges',label:'Sonstiges 🏅'};
+ const raw=candidates[0];
+ if(raw)return {key:'sonstiges:'+raw,label:'🏅 '+raw.replace(/\\b\\w/g,c=>c.toUpperCase())};
+ return {key:'sonstiges',label:'🏅 Sonstiges'};
 }
 function sportYearItems(year){
  return Object.values(state.garminActivities||{}).filter(a=>String(a.date||a.startTimeLocal||'').slice(0,4)===String(year));
