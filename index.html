@@ -237,7 +237,7 @@ body.simple-mode .tabs>div{gap:8px}
 </div>
 <div id="sportYearView" class="hidden">
 <div class="chart-panel-heading"><h2>Jahresübersicht</h2></div>
-<div class="row sport-year-row"><label for="sportPeriodSelect">Zeitraum</label><select id="sportPeriodSelect" aria-label="Zeitraum der Sportauswertung"><option value="year">Jahr</option><option value="6m">Letzte 6 Monate</option><option value="12m">Letzte 12 Monate</option><option value="month">Einzelner Monat</option></select><select id="sportYearSelect" aria-label="Sportstatistik Jahr"></select><select id="sportMonthSelect" aria-label="Monat dieses Jahres" class="hidden"></select><button id="sportYearSync" class="home-sync-icon" type="button" aria-label="Sportdaten für den Zeitraum von Garmin aktualisieren" title="Sportdaten für den Zeitraum von Garmin aktualisieren">↻</button></div>
+<div class="sport-year-row"><label for="sportPeriodSelect">Zeitraum</label><select id="sportPeriodSelect" aria-label="Zeitraum der Sportauswertung"><option value="year">Jahr</option><option value="6m">Letzte 6 Monate</option><option value="12m">Letzte 12 Monate</option><option value="month">Einzelner Monat</option></select><select id="sportYearSelect" aria-label="Sportstatistik Jahr"></select><select id="sportMonthSelect" aria-label="Monat dieses Jahres" class="hidden"></select><button id="sportYearSync" class="home-sync-icon" type="button" aria-label="Sportdaten für den Zeitraum von Garmin aktualisieren" title="Sportdaten für den Zeitraum von Garmin aktualisieren">↻</button></div>
 <p class="subtle" id="sportYearStatus" aria-live="polite">Jahresübersicht aus den gespeicherten Garmin-Aktivitäten.</p>
 <div class="sport-year-list" id="sportYearList"></div>
 <div class="sport-metrics"><div class="sport-metric"><span>Einheiten</span><strong id="sportYearCount">0</strong></div><div class="sport-metric"><span>Gesamtdauer</span><strong id="sportYearDuration">0 h</strong></div><div class="sport-metric"><span>Gesamtkalorien</span><strong id="sportYearCalories">0 kcal</strong></div></div>
@@ -561,6 +561,12 @@ function renderSportYear(){
  $('sportYearCalories').textContent=Math.round(items.reduce((n,a)=>n+(Number(a.calories)||0),0)).toLocaleString('de-AT')+' kcal';
  $('sportYearStatus').textContent=items.length?'Auswertung: '+range.label+' ('+new Date(range.start+'T12:00:00').toLocaleDateString('de-DE')+' – '+new Date(range.end+'T12:00:00').toLocaleDateString('de-DE')+').':'Keine Garmin-Aktivitäten für '+range.label+' ('+new Date(range.start+'T12:00:00').toLocaleDateString('de-DE')+' – '+new Date(range.end+'T12:00:00').toLocaleDateString('de-DE')+'). Über ↻ kannst du die Daten abrufen.';
 }
+function updateSportYearControls(){
+ const period=$('sportPeriodSelect').value;
+ $('sportYearSelect').classList.toggle('hidden',period==='6m'||period==='12m'||period==='month');
+ $('sportMonthSelect').classList.toggle('hidden',period!=='month');
+ renderSportYear();
+}
 function initSportYear(){
  const select=$('sportYearSelect'),current=new Date().getFullYear(),previous=select.value,years=new Set();
  for(let y=current;y>=2010;y--)years.add(y);
@@ -572,12 +578,13 @@ function initSportYear(){
  monthSelect.replaceChildren();
  for(let m=1;m<=12;m++){const option=document.createElement('option');option.value=String(m);option.textContent=new Date(current,m-1,1).toLocaleDateString('de-DE',{month:'long'});monthSelect.append(option)}
  monthSelect.value=previousMonth;
- const periodSelect=$('sportPeriodSelect');
- const updateControls=()=>{const period=periodSelect.value;select.classList.toggle('hidden',period==='6m'||period==='12m'||period==='month');monthSelect.classList.toggle('hidden',period!=='month');renderSportYear()};
- periodSelect.onchange=updateControls;periodSelect.oninput=updateControls;
- select.onchange=renderSportYear;monthSelect.onchange=renderSportYear;
- updateControls();
+ updateSportYearControls();
 }
+document.addEventListener('change',event=>{
+ const id=event.target&&event.target.id;
+ if(id==='sportPeriodSelect')updateSportYearControls();
+ else if(id==='sportYearSelect'||id==='sportMonthSelect')renderSportYear();
+},true);
 function setSportPeriod(period){const year=period==='year';$('sportWeekView').classList.toggle('hidden',year);$('sportYearView').classList.toggle('hidden',!year);$('sportWeekView').classList.toggle('hidden',year);$('sportYearView').classList.toggle('hidden',!year);$('sportShowWeek').classList.toggle('active',!year);$('sportShowYear').classList.toggle('active',year);$('sportShowWeek').setAttribute('aria-pressed',String(!year));$('sportShowYear').setAttribute('aria-pressed',String(year))}
 $('sportShowWeek').onclick=()=>setSportPeriod('week');$('sportShowYear').onclick=()=>setSportPeriod('year');
 $('sportYearSync').onclick=()=>{const range=sportYearRange();garminRequest('activities',range.start,range.end).then(result=>{if(result){initSportYear();renderSportActivities(weekDaysForOffset(weekOffset))}})};
