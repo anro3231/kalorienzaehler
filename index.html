@@ -489,7 +489,6 @@ function sportActivitySubName(a,categoryKey){
 }
 function sportYearRange(){
  const now=new Date(),period=$('sportPeriodSelect').value||'year',year=Number($('sportYearSelect').value)||now.getFullYear();
- }
  if(period==='month'){
   const month=Number($('sportMonthSelect').value)||now.getMonth()+1;
   const start=new Date(year,month-1,1),end=new Date(year,month,0);
