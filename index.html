@@ -508,9 +508,9 @@ function renderSportYear(){
  });
  ordered.forEach(g=>{
   const tr=document.createElement('tr');
-  const first=document.createElement('td');first.textContent=g.label;
+  const first=document.createElement('td');
   const details=document.createElement('details');details.className='sport-year-subactivities';
-  const summary=document.createElement('summary');summary.textContent='Unteraktivitäten anzeigen';details.append(summary);
+  const summary=document.createElement('summary');summary.textContent=g.label;details.append(summary);
   const subTable=document.createElement('table');subTable.className='sport-year-subtable';
   const subBody=document.createElement('tbody');
   [...g.subgroups.values()].sort((x,y)=>y.seconds-x.seconds).forEach(sub=>{
