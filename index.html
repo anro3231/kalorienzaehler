@@ -419,7 +419,7 @@ function sportActivityPresentation(a){
   .filter(v=>v!==null&&v!==undefined&&String(v).trim()!=='')
   .map(v=>String(v).trim().toLowerCase());
  const raw=candidates.join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s-]+/g,'_');
-  if(/\b(undefined|null)\b/.test(raw)||!raw.trim())return {key:'sonstiges',label:'🏅 Sonstiges'};
+  if(/undefined|null/i.test(raw)||!raw.trim())return {key:'sonstiges',label:'🏅 Sonstiges'};
  const mappings=[
   [/skate.?ski|cross.?country.?ski|langlauf/,'Langlaufen','⛷️'],
   [/soccer|football|fussball/,'Fußball','⚽'],
