@@ -216,7 +216,7 @@ body.simple-mode .tabs>div{gap:8px}
 <section class="card sport-year-section"><div class="chart-panel-heading"><h2>Jahresübersicht</h2></div>
 <div class="row sport-year-row"><label for="sportYearSelect">Jahr</label><select id="sportYearSelect" aria-label="Sportstatistik Jahr"></select><button id="sportYearSync" class="home-sync-icon" type="button" aria-label="Jahresdaten von Garmin aktualisieren" title="Jahresdaten von Garmin aktualisieren">↻</button></div>
 <p class="subtle" id="sportYearStatus" aria-live="polite">Jahresübersicht aus den gespeicherten Garmin-Aktivitäten.</p>
-<div class="sport-year-list"><div class="sport-year-line"><strong>🚴 Radfahren</strong><span id="sportBikeKm">0,0 km</span><span id="sportBikeHours">0,0 Std.</span><span id="sportBikeCalories">0 kcal</span></div><div class="sport-year-line"><strong>🏃 Laufen</strong><span id="sportRunKm">0,0 km</span><span id="sportRunHours">0,0 Std.</span><span id="sportRunCalories">0 kcal</span></div><div class="sport-year-line"><strong>🎾 Tennis</strong><span id="sportTennisKm">0,0 km</span><span id="sportTennisHours">0,0 Std.</span><span id="sportTennisCalories">0 kcal</span></div><div class="sport-year-line"><strong>Sonstige</strong><span id="sportOtherKm">0,0 km</span><span id="sportOtherHours">0,0 Std.</span><span id="sportOtherCalories">0 kcal</span></div></div>
+<div class="sport-year-list" id="sportYearList"></div>
 <div class="sport-metrics"><div class="sport-metric"><span>Einheiten</span><strong id="sportYearCount">0</strong></div><div class="sport-metric"><span>Gesamtdauer</span><strong id="sportYearDuration">0 h</strong></div></div></section>
 </div></div><div id="habitStatsSection" class="hidden"><h2>Meine Tagesziele im Verlauf</h2><div class="actions habit-periods" role="group" aria-label="Zeitraum für Tagesziele"><button type="button" data-habit-period="7d" class="active" aria-pressed="true">7 Tage</button><button type="button" data-habit-period="1m" aria-pressed="false">1 Monat</button><button type="button" data-habit-period="6m" aria-pressed="false">6 Monate</button><button type="button" data-habit-period="2y" aria-pressed="false">2 Jahre</button></div><p class="subtle" id="habitRangeLabel">7 Tage</p><div class="habit-stats" id="habitStats"></div></div></div></section></main><nav class="tabs" aria-label="Navigation"><div><button id="tabToday" class="active">Start</button><button id="tabFood">Essen</button><button id="tabHistory">Statistik</button><button id="tabWeight">Gewicht</button><button id="tabMore">Mehr</button></div></nav><script>
 const mealColors=['#f1b95e','#5b9dd6','#8d7ac7','#df8c9e'];let weightPeriod='days';const KEY='kalorien-tagebuch-v1',labels=['Frühstück','Mittagessen','Abendessen','Snacks'];let state;try{state=JSON.parse(localStorage.getItem(KEY))||{}}catch{state={}}if(!state.days||typeof state.days!=='object')state.days={};if(!Number.isFinite(Number(state.goal))||Number(state.goal)<=0)state.goal=2000;if(!state.weights||typeof state.weights!=='object'||Array.isArray(state.weights))state.weights={};if(!state.weightTimes||typeof state.weightTimes!=='object'||Array.isArray(state.weightTimes))state.weightTimes={};if(!state.weightExcludedDates||typeof state.weightExcludedDates!=='object'||Array.isArray(state.weightExcludedDates))state.weightExcludedDates={};if(!Number.isFinite(Number(state.weightGoal))||Number(state.weightGoal)<=0)state.weightGoal=null;if(!Number.isFinite(Number(state.weightMin))||Number(state.weightMin)<1||Number(state.weightMin)>500)state.weightMin=80;if(!Number.isFinite(Number(state.sportWeekGoal))||Number(state.sportWeekGoal)<0)state.sportWeekGoal=0;if(typeof state.sportWeekGoalEnabled!=='boolean')state.sportWeekGoalEnabled=true;if(typeof state.simpleMode!=='boolean')state.simpleMode=false;save();
@@ -416,23 +416,29 @@ function sportYearItems(year){
  return Object.values(state.garminActivities||{}).filter(a=>String(a.date||a.startTimeLocal||'').slice(0,4)===String(year));
 }
 function renderSportYear(){
- const year=Number($('sportYearSelect').value)||new Date().getFullYear(),items=sportYearItems(year);
- const totals={bike:{km:0,seconds:0,calories:0},run:{km:0,seconds:0,calories:0},tennis:{km:0,seconds:0,calories:0},other:{km:0,seconds:0,calories:0}};
- items.forEach(a=>{
-  const kind=sportKind(a),bucket=kind||'other';
-  totals[bucket].seconds+=Number(a.duration)||0;
-  totals[bucket].calories+=Number(a.calories)||0;
-  totals[bucket].km+=sportDistanceKm(a);
- });
+ const year=Number($('sportYearSelect').value)||new Date().getFullYear(),items=sportYearItems(year),groups=new Map();
  const dec=n=>n.toLocaleString('de-AT',{minimumFractionDigits:1,maximumFractionDigits:1});
- for(const kind of ['bike','run','tennis','other']){
-  const id=kind==='bike'?'Bike':kind==='run'?'Run':kind==='tennis'?'Tennis':'Other';
-  $(`sport${id}Km`).textContent=dec(totals[kind].km)+' km';
- }
- for(const [kind,id] of [['bike','Bike'],['run','Run'],['tennis','Tennis'],['other','Other']]){
-  $(`sport${id}Hours`).textContent=dec(totals[kind].seconds/3600)+' Std.';
-  $(`sport${id}Calories`).textContent=Math.round(totals[kind].calories).toLocaleString('de-AT')+' kcal';
- }
+ items.forEach(a=>{
+  const kind=sportKind(a);
+  const raw=String(a.activityType?.typeName||a.activityType?.typeKey||a.sport||a.type||a.name||'Sonstige').trim();
+  const key=kind||raw.toLocaleLowerCase('de-AT');
+  const label=kind==='bike'?'🚴 Radfahren':kind==='run'?'🏃 Laufen':kind==='tennis'?'🎾 Tennis':raw;
+  if(!groups.has(key))groups.set(key,{label,km:0,seconds:0,calories:0,count:0});
+  const g=groups.get(key);g.seconds+=Number(a.duration)||0;g.calories+=Number(a.calories)||0;g.km+=sportDistanceKm(a);g.count++;
+ });
+ const list=$('sportYearList');list.replaceChildren();
+ const ordered=[...groups.values()].sort((a,b)=>{
+  const rank=x=>x.label.includes('Radfahren')?0:x.label.includes('Laufen')?1:x.label.includes('Tennis')?2:3;
+  return rank(a)-rank(b)||a.label.localeCompare(b.label,'de');
+ });
+ ordered.forEach(g=>{
+  const line=document.createElement('div');line.className='sport-year-line';
+  const heading=document.createElement('strong');heading.textContent=g.label+' · '+g.count+'×';
+  const km=document.createElement('span');km.textContent=dec(g.km)+' km';
+  const hours=document.createElement('span');hours.textContent=dec(g.seconds/3600)+' Std.';
+  const calories=document.createElement('span');calories.textContent=Math.round(g.calories).toLocaleString('de-AT')+' kcal';
+  line.append(heading,km,hours,calories);list.append(line);
+ });
  $('sportYearCount').textContent=String(items.length);
  $('sportYearDuration').textContent=formatSportDuration(items.reduce((n,a)=>n+(Number(a.duration)||0),0));
  $('sportYearStatus').textContent=items.length?items.length+' Garmin-Aktivitäten im Jahr '+year+'.':'Noch keine Garmin-Aktivitäten für '+year+' gespeichert. Über „Jahr synchronisieren“ kannst du die Daten abrufen.';
