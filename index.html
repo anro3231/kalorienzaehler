@@ -504,7 +504,7 @@ function renderSportYear(){
   addTotals(g.subgroups.get(subName),a);
  });
  const list=$('sportYearList');list.replaceChildren();
- const columns=[['label','Aktivität'],['km','Kilometer'],['seconds','Dauer'],['calories','Kalorien'],['count','Einheiten']];
+ const columns=[['label','Aktivität'],['count','Einheiten'],['km','Kilometer'],['seconds','Dauer'],['calories','Kalorien']];
  const table=document.createElement('table');table.className='sport-year-table';
  const thead=document.createElement('thead'),headRow=document.createElement('tr');
  columns.forEach(([key,label])=>{
