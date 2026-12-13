@@ -247,7 +247,7 @@ async function garminRequest(mode,startDate,endDate){
  try{session=await getGarminSession()}catch(error){alert(error.message);return null}
  if(!session)return null;
  garminSyncInProgress=true;
- const activeSyncButtons=mode==='weight'?['homeWeightSync','weightSyncIcon']:mode==='activities'?['homeSportSync','sportWeekSync']:[];
+ const activeSyncButtons=mode==='weight'?['homeWeightSync','weightSyncIcon']:mode==='activities'?['homeSportSync','sportWeekSync','sportYearSync']:[];
  activeSyncButtons.forEach(id=>{const b=$(id);if(b){b.disabled=true;b.classList.add('is-loading');b.setAttribute('aria-busy','true')}});
  const status=$('garminStatus');if(status)status.textContent='Garmin-Daten werden geladen …';
  document.querySelectorAll('#headerGarminSpinner').forEach(x=>x.classList.remove('hidden'));
