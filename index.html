@@ -287,7 +287,6 @@ body{background-image:radial-gradient(120% 46% at 50% -6%,color-mix(in srgb,var(
 .sy-hero::after{content:"";position:absolute;right:-50px;top:-60px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
 .sy-hero-top{position:relative;z-index:1;margin-bottom:14px}
 .sy-hero-top strong{display:block;font-size:19px;font-weight:800;text-transform:capitalize}
-.sy-hero-top span{display:block;margin-top:2px;font-size:12px;opacity:.9}
 .sy-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
 .sy-grid strong{display:block;white-space:nowrap;font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
 .sy-grid span{display:block;margin-top:2px;font-size:12px;opacity:.85}
@@ -439,7 +438,7 @@ body.simple-mode #showBurnChart,body.simple-mode #showSportChart,body.simple-mod
 <div class="seg in-card" role="group" aria-label="Zeitraum"><button id="sportPeriodYear" type="button" class="active" aria-pressed="true">Jahr</button><button id="sportPeriodMonth" type="button" aria-pressed="false">Monat</button></div>
 <div class="week-nav"><button id="sportYearPrev" type="button" aria-label="Vorheriges Jahr">‹</button><strong id="sportYearLabel"></strong><button id="sportYearNext" type="button" aria-label="Nächstes Jahr">›</button></div>
 <div class="sy-months hidden" id="sportMonthChips" role="group" aria-label="Monat wählen"></div>
-<div class="sy-hero"><div class="sy-hero-top"><strong id="sportYearTitle"></strong><span id="sportYearDelta"></span></div><div class="sy-grid"><div><strong id="sportYearCount">0</strong><span>Einheiten</span></div><div><strong id="sportYearDuration">0 h</strong><span>Trainingszeit</span></div><div><strong id="sportYearCalories">0</strong><span>Kalorien</span></div><div><strong id="sportYearKm">0</strong><span>Kilometer</span></div></div></div>
+<div class="sy-hero"><div class="sy-hero-top"><strong id="sportYearTitle"></strong></div><div class="sy-grid"><div><strong id="sportYearCount">0</strong><span>Einheiten</span></div><div><strong id="sportYearDuration">0 h</strong><span>Trainingszeit</span></div><div><strong id="sportYearCalories">0</strong><span>Kalorien</span></div><div><strong id="sportYearKm">0</strong><span>Kilometer</span></div></div></div>
 </div>
 <div class="card"><div class="card-head"><h2>Sportarten</h2></div><div class="seg in-card sy-sort" role="group" aria-label="Sortierung"><button type="button" data-sy-sort="seconds" class="active" aria-pressed="true">Dauer</button><button type="button" data-sy-sort="calories" aria-pressed="false">Kalorien</button><button type="button" data-sy-sort="count" aria-pressed="false">Anzahl</button><button type="button" data-sy-sort="km" aria-pressed="false">Kilometer</button></div><div class="sy-list" id="sportYearList"></div></div></div>
 </div>
@@ -796,7 +795,6 @@ function sportActivitySubName(a,categoryKey){
 const sportView={period:'year',year:new Date().getFullYear(),month:new Date().getMonth()+1,sort:'seconds'};
 const MONTHS_SHORT=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const fmtKm=n=>Math.round(n).toLocaleString('de-AT');
-const sgn=n=>n>0?'+':n<0?'−':'±';
 function sportRangeFor(period,year,month){
  if(period==='month'){const start=new Date(year,month-1,1),end=new Date(year,month,0);return {start:iso(start),end:iso(end),label:start.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}}
  return {start:year+'-01-01',end:year+'-12-31',label:'Jahr '+year};
@@ -850,9 +848,6 @@ function refreshSportYear(){
   $('sportYearTitle').textContent=month?range.label:String(sportView.year);
   $('sportYearCount').textContent=String(t.count);$('sportYearDuration').textContent=formatSportDuration(t.seconds);
   $('sportYearCalories').textContent=Math.round(t.calories).toLocaleString('de-AT');$('sportYearKm').textContent=fmtKm(t.km);
-  const prev=month?(()=>{const d=new Date(sportView.year,sportView.month-2,1);return {range:sportRangeFor('month',d.getFullYear(),d.getMonth()+1),name:'Vormonat'}})():{range:sportRangeFor('year',sportView.year-1,1),name:'Vorjahr'};
-  const p=sportTotals(itemsIn(prev.range));
-  $('sportYearDelta').textContent=p.count>0?'ggü. '+prev.name+': '+sgn(t.count-p.count)+Math.abs(t.count-p.count)+' Einh. · '+sgn(t.calories-p.calories)+fmt(Math.abs(t.calories-p.calories))+' kcal':'';
   renderSportList(items);
  }catch(error){console.error('Sportübersicht konnte nicht aktualisiert werden:',error)}
 }
