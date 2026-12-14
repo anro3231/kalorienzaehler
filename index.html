@@ -1,7 +1,13 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><script>try{var s=JSON.parse(localStorage.getItem("kalorien-tagebuch-v1"))||{},t=s.theme||"auto",r=document.documentElement;r.dataset.theme=t;r.dataset.mode=t==="light"||t==="sand"?"light":t==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):"dark";r.dataset.accent=s.accent||"green"}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#f2f4f7"><meta name="color-scheme" content="light dark"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Fitness"><meta name="format-detection" content="telephone=no"><title>Fitness</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="icon.png"><style>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><script>try{var s=JSON.parse(localStorage.getItem("kalorien-tagebuch-v1"))||{},t=s.theme||"auto",r=document.documentElement;r.dataset.theme=t;r.dataset.mode=["light","sand","sky","rose","lavender","mint","lemon","stone"].indexOf(t)>-1?"light":t==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):"dark";r.dataset.accent=s.accent||"green"}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#f2f4f7"><meta name="color-scheme" content="light dark"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Fitness"><meta name="format-detection" content="telephone=no"><title>Fitness</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="icon.png"><style>
 :root{color-scheme:light;--bg:#f2f4f7;--card:#fff;--ink:#14231e;--muted:#6b7b75;--line:#e6ebe8;--line-2:#cfd8d3;--soft:#f2f5f3;--accent:#10a37f;--accent-2:#0b8a6a;--accent-ink:#0b8a6a;--accent-soft:#e1f4ed;--ok:#0b8a6a;--ok-soft:#e1f4ed;--on-accent:#fff;--bad:#e5484d;--bad-soft:#fdeceb;--amber:#f59e0b;--blue:#3b82f6;--violet:#8b5cf6;--pink:#ec4899;--goal:#475569;--glass:rgba(255,255,255,.82);--seg:#e6ebe8;--seg-in:#f2f5f3;--seg-active:var(--card);--shadow:0 1px 2px rgba(16,40,30,.05),0 10px 28px rgba(16,40,30,.07);--r:22px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
 :root[data-mode=dark]{color-scheme:dark;--bg:#0d1311;--card:#162019;--ink:#eaf2ee;--muted:#8fa19a;--line:#26322c;--line-2:#3a4942;--soft:#1e2b25;--accent:#2dd4a7;--accent-2:#19b88c;--accent-ink:#2dd4a7;--accent-soft:#143229;--ok:#2dd4a7;--ok-soft:#143229;--on-accent:#06140f;--bad:#ff6b70;--bad-soft:#3a1d1f;--goal:#cbd5e1;--glass:rgba(22,32,25,.82);--seg:#0a0f0d;--seg-in:#0f1613;--shadow:0 1px 2px rgba(0,0,0,.4)}
 :root[data-theme=sand]{--bg:#f5f0e6;--card:#fffcf6;--ink:#2d2619;--muted:#857a66;--line:#ebe3d3;--line-2:#d8ccb6;--soft:#f4eee1;--glass:rgba(255,252,246,.85);--seg:#ebe3d3;--seg-in:#f4eee1;--goal:#6b5d44;--shadow:0 1px 2px rgba(80,60,20,.06),0 10px 28px rgba(80,60,20,.08)}
+:root[data-theme=sky]{--bg:#eaf3fb;--card:#fbfdff;--ink:#142433;--muted:#64798c;--line:#dce8f2;--line-2:#c5d6e4;--soft:#eef4fa;--glass:rgba(251,253,255,.85);--seg:#dce8f2;--seg-in:#eef4fa;--goal:#3f5a73;--shadow:0 1px 2px rgba(20,60,100,.06),0 10px 28px rgba(20,60,100,.08)}
+:root[data-theme=rose]{--bg:#fbeff1;--card:#fffafb;--ink:#2e1a20;--muted:#8a6f77;--line:#f2dde1;--line-2:#e5c8ce;--soft:#fbf1f3;--glass:rgba(255,250,251,.85);--seg:#f2dde1;--seg-in:#fbf1f3;--goal:#6e4a54;--shadow:0 1px 2px rgba(120,40,60,.06),0 10px 28px rgba(120,40,60,.08)}
+:root[data-theme=lavender]{--bg:#f1eefa;--card:#fcfbff;--ink:#241d38;--muted:#756e8f;--line:#e5e0f4;--line-2:#d1c9e8;--soft:#f3f0fb;--glass:rgba(252,251,255,.85);--seg:#e5e0f4;--seg-in:#f3f0fb;--goal:#51467a;--shadow:0 1px 2px rgba(60,40,120,.06),0 10px 28px rgba(60,40,120,.08)}
+:root[data-theme=mint]{--bg:#e8f5ef;--card:#fafffc;--ink:#13261d;--muted:#617a6c;--line:#d8eadf;--line-2:#bfd8c9;--soft:#edf7f1;--glass:rgba(250,255,252,.85);--seg:#d8eadf;--seg-in:#edf7f1;--goal:#38584a;--shadow:0 1px 2px rgba(20,80,50,.06),0 10px 28px rgba(20,80,50,.08)}
+:root[data-theme=lemon]{--bg:#fbf8e4;--card:#fffefa;--ink:#2a2810;--muted:#85804f;--line:#f0ebc8;--line-2:#e0d9a8;--soft:#faf7e0;--glass:rgba(255,254,250,.85);--seg:#f0ebc8;--seg-in:#faf7e0;--goal:#675f26;--shadow:0 1px 2px rgba(100,90,20,.06),0 10px 28px rgba(100,90,20,.08)}
+:root[data-theme=stone]{--bg:#eceae7;--card:#fbfaf9;--ink:#1f1d1b;--muted:#78736d;--line:#e0ddd9;--line-2:#cdc9c4;--soft:#f1efec;--glass:rgba(251,250,249,.85);--seg:#e0ddd9;--seg-in:#f1efec;--goal:#4d4943;--shadow:0 1px 2px rgba(40,35,30,.06),0 10px 28px rgba(40,35,30,.08)}
 :root[data-theme=midnight]{--bg:#000;--card:#0d1110;--ink:#f2f5f4;--muted:#8d9894;--line:#1c2321;--line-2:#2c3633;--soft:#171c1a;--glass:rgba(13,17,16,.85);--seg:#171c1a;--seg-in:#171c1a;--seg-active:#2b3532;--shadow:0 0 0 1px #1c2321}
 :root[data-theme=ocean]{--bg:#0a1220;--card:#121c30;--ink:#e8eefb;--muted:#8d9cb8;--line:#1f2c45;--line-2:#32435f;--soft:#1a2740;--glass:rgba(18,28,48,.85);--seg:#070d18;--seg-in:#0d1626;--goal:#c6d3ea;--shadow:0 1px 2px rgba(0,0,0,.4)}
 :root[data-accent=blue]{--accent:#2f7df6;--accent-2:#1f62cc;--accent-ink:#1f62cc;--accent-soft:#e3eefe}
@@ -100,8 +106,7 @@ input[role=switch]:checked::after{transform:translateX(20px)}
 .dot.m0,.key.m0{background:var(--amber)}.dot.m1,.key.m1{background:var(--blue)}.dot.m2,.key.m2{background:var(--violet)}.dot.m3,.key.m3{background:var(--pink)}
 .quick-add{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
 .quick-add button{min-height:38px;padding:0;font-size:13px;border-radius:12px;font-variant-numeric:tabular-nums}
-.quick-add button:nth-child(-n+3){color:var(--bad);background:var(--bad-soft)}
-.quick-add button:nth-child(n+4){color:var(--accent-ink);background:var(--accent-soft)}
+.quick-add button{color:var(--ink);background:var(--card);box-shadow:inset 0 0 0 1px var(--line-2)}
 .habit-list{display:grid;gap:8px}
 .habit-item{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;border-radius:16px;background:var(--soft);font-weight:600;cursor:pointer;transition:background .2s}
 .habit-item:has(input:checked){background:var(--accent-soft)}
@@ -239,9 +244,6 @@ body{background-image:radial-gradient(120% 46% at 50% -6%,color-mix(in srgb,var(
 .tl-bar{display:block;height:7px;border-radius:99px;background:var(--soft);overflow:hidden}
 .tl-bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
 .tl-bar i.m0{background:var(--amber)}.tl-bar i.m1{background:var(--blue)}.tl-bar i.m2{background:var(--violet)}.tl-bar i.m3{background:var(--pink)}
-.spark{display:block;width:100%;height:34px;margin:8px 0 4px}
-.sp-line{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.sp-area{fill:var(--accent);opacity:.13}
 .dots14{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px}
 .dots14 i{aspect-ratio:1;border-radius:50%;background:var(--soft)}
 .dots14 i.ok{background:var(--ok)}.dots14 i.over{background:var(--bad)}
@@ -360,9 +362,9 @@ body{background-image:radial-gradient(120% 46% at 50% -6%,color-mix(in srgb,var(
 .tabs button.active{color:var(--accent-ink);background:var(--accent-soft)}
 .tabs button.active svg{transform:translateY(-1px) scale(1.06)}
 
-body.simple-mode #tabToday,body.simple-mode #tabWeight,body.simple-mode #today,body.simple-mode #weight,body.simple-mode #homeSportCard,body.simple-mode #headerGarminSpinner{display:none!important}
+body.simple-mode #tabToday,body.simple-mode #tabWeight,body.simple-mode #tabSport,body.simple-mode #today,body.simple-mode #weight,body.simple-mode #sport,body.simple-mode #homeSportCard,body.simple-mode #headerGarminSpinner{display:none!important}
 body.simple-mode #more>.card:not(#simpleModeCard):not(#calorieGoalCard):not(#themeCard){display:none!important}
-body.simple-mode #showBurnChart,body.simple-mode #showSportChart,body.simple-mode #burnPanel,body.simple-mode #sportPanel{display:none!important}
+body.simple-mode #showBurnChart,body.simple-mode #burnPanel{display:none!important}
 @media(max-width:350px){.hero-body{flex-direction:column}.sport-metric strong{font-size:15px}.avg-value{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main>
@@ -380,7 +382,7 @@ body.simple-mode #showBurnChart,body.simple-mode #showSportChart,body.simple-mod
 <div class="tile full" data-widget="meals" id="homeMealsCard"><div class="tile-head"><h2>Mahlzeiten heute</h2><span class="subtle" id="homeMealsSum"></span></div><div class="tl" id="homeTimeline"></div></div>
 
 <div class="tile half" data-widget="weight" id="homeWeightCard"><div class="tile-head"><h2>Gewicht</h2><button type="button" class="icon-btn mini home-sync-icon" id="homeWeightSync" aria-label="Gewicht von Garmin aktualisieren">↻</button></div>
-<button type="button" class="plain" id="homeWeightOpen" aria-label="Gewicht-Details öffnen"><span class="big-number"><span id="homeCurrentWeight">–</span> <small>kg</small></span><svg class="spark" id="homeWeightSpark" aria-hidden="true"></svg><span class="subtle" id="homeWeightDelta">Noch keine Messung</span><span class="progress"><span class="fill" id="homeWeightProgress"></span></span><span class="kv"><span>Ziel</span><strong id="homeWeightGoal">–</strong></span></button></div>
+<button type="button" class="plain" id="homeWeightOpen" aria-label="Gewicht-Details öffnen"><span class="big-number"><span id="homeCurrentWeight">–</span> <small>kg</small></span><span class="subtle" id="homeWeightDelta">Noch keine Messung</span><span class="progress"><span class="fill" id="homeWeightProgress"></span></span><span class="kv"><span>Ziel</span><strong id="homeWeightGoal">–</strong></span></button></div>
 
 <div class="tile half" data-widget="streak" id="homeStreakCard"><div class="tile-head"><h2>Serie</h2><span class="flame" aria-hidden="true">🔥</span></div><div class="big-number"><span id="homeStreak">0</span> <small id="homeStreakUnit">Tage</small></div><p class="subtle" id="homeStreakNote">im Kalorienziel</p><div class="dots14" id="homeStreakDots" aria-hidden="true"></div></div>
 
@@ -407,7 +409,7 @@ body.simple-mode #showBurnChart,body.simple-mode #showSportChart,body.simple-mod
 </section>
 
 <section id="history" class="hidden">
-<div class="seg chart-switcher" id="chartSwitch" role="group" aria-label="Statistik auswählen"><button id="showIntakeChart" type="button" class="active" aria-pressed="true"><span class="chart-switch-icon" aria-hidden="true">🍽️</span>Aufgenommen</button><button id="showBurnChart" type="button" aria-pressed="false"><span class="chart-switch-icon" aria-hidden="true">🔥</span>Verbraucht</button><button id="showSportChart" type="button" aria-pressed="false"><span class="chart-switch-icon" aria-hidden="true">🏃</span>Sport</button><button id="showHabitChart" type="button" aria-pressed="false"><span class="chart-switch-icon" aria-hidden="true">✓</span>Tagesziele</button></div>
+<div class="seg chart-switcher" id="chartSwitch" role="group" aria-label="Statistik auswählen"><button id="showIntakeChart" type="button" class="active" aria-pressed="true"><span class="chart-switch-icon" aria-hidden="true">🍽️</span>Aufgenommen</button><button id="showBurnChart" type="button" aria-pressed="false"><span class="chart-switch-icon" aria-hidden="true">🔥</span>Verbraucht</button><button id="showHabitChart" type="button" aria-pressed="false"><span class="chart-switch-icon" aria-hidden="true">✓</span>Tagesziele</button></div>
 
 <div id="intakePanel" class="panel">
 <div class="card"><div class="card-head"><h2>Aufgenommen</h2><button id="intakeTodayWeek" class="pill-btn" type="button">Aktuell</button></div>
@@ -425,7 +427,12 @@ body.simple-mode #showBurnChart,body.simple-mode #showSportChart,body.simple-mod
 <div class="wx-stats" id="burnTiles"></div></div>
 <div class="card"><div id="burnAverages"></div></div></div>
 
-<div id="sportPanel" class="panel hidden">
+<div id="habitStatsSection" class="panel hidden"><div class="card"><div class="card-head"><h2>Tagesziele im Verlauf</h2><span class="subtle" id="habitRangeLabel">7 Tage</span></div>
+<div class="seg in-card habit-periods" role="group" aria-label="Zeitraum für Tagesziele"><button type="button" data-habit-period="7d" class="active" aria-pressed="true">7 Tage</button><button type="button" data-habit-period="1m" aria-pressed="false">1 Monat</button><button type="button" data-habit-period="6m" aria-pressed="false">6 Monate</button><button type="button" data-habit-period="2y" aria-pressed="false">2 Jahre</button></div>
+<div class="habit-stats" id="habitStats"></div></div></div>
+</section>
+
+<section id="sport" class="hidden">
 <div class="seg in-out sport-period-switcher" role="group" aria-label="Sportstatistik Zeitraum"><button id="sportShowWeek" type="button" class="active" aria-pressed="true">Woche</button><button id="sportShowYear" type="button" aria-pressed="false">Übersicht</button></div>
 <div id="sportWeekView"><div class="card"><div class="card-head"><h2>Woche</h2><div class="card-actions"><button id="sportWeekSync" class="icon-btn home-sync-icon" type="button" aria-label="Garmin-Woche aktualisieren">↻</button><button id="sportTodayWeek" class="pill-btn" type="button">Aktuell</button></div></div>
 <div class="week-nav"><button id="sportPrevWeek" type="button" aria-label="Vorherige Woche">‹</button><strong id="sportWeekLabel"></strong><button id="sportNextWeek" type="button" aria-label="Nächste Woche">›</button></div>
@@ -441,11 +448,6 @@ body.simple-mode #showBurnChart,body.simple-mode #showSportChart,body.simple-mod
 <div class="sy-hero"><div class="sy-hero-top"><strong id="sportYearTitle"></strong></div><div class="sy-grid"><div><strong id="sportYearCount">0</strong><span>Einheiten</span></div><div><strong id="sportYearDuration">0 h</strong><span>Trainingszeit</span></div><div><strong id="sportYearCalories">0</strong><span>Kalorien</span></div><div><strong id="sportYearKm">0</strong><span>Kilometer</span></div></div></div>
 </div>
 <div class="card"><div class="card-head"><h2>Sportarten</h2></div><div class="seg in-card sy-sort" role="group" aria-label="Sortierung"><button type="button" data-sy-sort="seconds" class="active" aria-pressed="true">Dauer</button><button type="button" data-sy-sort="calories" aria-pressed="false">Kalorien</button><button type="button" data-sy-sort="count" aria-pressed="false">Anzahl</button><button type="button" data-sy-sort="km" aria-pressed="false">Kilometer</button></div><div class="sy-list" id="sportYearList"></div></div></div>
-</div>
-
-<div id="habitStatsSection" class="panel hidden"><div class="card"><div class="card-head"><h2>Tagesziele im Verlauf</h2><span class="subtle" id="habitRangeLabel">7 Tage</span></div>
-<div class="seg in-card habit-periods" role="group" aria-label="Zeitraum für Tagesziele"><button type="button" data-habit-period="7d" class="active" aria-pressed="true">7 Tage</button><button type="button" data-habit-period="1m" aria-pressed="false">1 Monat</button><button type="button" data-habit-period="6m" aria-pressed="false">6 Monate</button><button type="button" data-habit-period="2y" aria-pressed="false">2 Jahre</button></div>
-<div class="habit-stats" id="habitStats"></div></div></div>
 </section>
 
 <section id="weight" class="hidden">
@@ -477,6 +479,7 @@ body.simple-mode #showBurnChart,body.simple-mode #showSportChart,body.simple-mod
 <button id="tabToday" type="button" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Start</button>
 <button id="tabFood" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 2 2v9"/><path d="M4 3v6a3 3 0 0 0 3 3"/><path d="M10 3v6a3 3 0 0 1-3 3"/><path d="M17 21V3c-2 1-3.5 4-3.5 7.5 0 1.7 1 2.5 3.5 2.5"/></svg>Essen</button>
 <button id="tabHistory" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7"/><path d="M12 20V4"/><path d="M19 20v-10"/></svg>Statistik</button>
+<button id="tabSport" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>Sport</button>
 <button id="tabWeight" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8.5 9.5a4.2 4.2 0 0 1 7 0"/><path d="M12 9.5l1.8-1.6"/></svg>Gewicht</button>
 <button id="tabMore" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg>Mehr</button>
 </div></nav><script>
@@ -518,7 +521,7 @@ async function garminRequest(mode,startDate,endDate){
   if(data.weights){state.weights=state.weights||{};state.weightTimes=state.weightTimes||{};data.weights.forEach(x=>{if(x.date&&Number(x.weight)>0&&!state.weightExcludedDates?.[x.date]){state.weights[x.date]=Number(x.weight);if(x.time)state.weightTimes[x.date]=x.time}})}
   if(data.activities){state.garminActivities=state.garminActivities||{};data.activities.forEach(x=>{if(x.id)state.garminActivities[String(x.id)]=x})}
   state.garminLastSync=new Date().toISOString();save();draw();drawWeight();history();renderHomeSport();
-  if(!$('sportPanel').classList.contains('hidden')){initSportYear();renderSportActivities(weekDaysForOffset(weekOffset));}
+  if(!$('sport').classList.contains('hidden')){initSportYear();renderSportActivities(weekDaysForOffset(sportWeekOffset));}
   const msg='Garmin synchronisiert: '+(data.daily?.length||0)+' Tage, '+(data.weights?.length||0)+' Gewichtsmessungen, '+(data.activities?.length||0)+' Sporteinheiten.';
   if(status)status.textContent=msg;
   if($('garminWeightStatus'))$('garminWeightStatus').textContent='';
@@ -533,7 +536,7 @@ $('garminSync').addEventListener('click',()=>garminRequest('all',iso(new Date(Da
 $('garminTest').addEventListener('click',()=>{const today=iso(new Date());garminRequest('all',today,today)});
 
 $('burnWeekSync').addEventListener('click',()=>garminRequest('daily',weekDaysForOffset(weekOffset)[0],weekDaysForOffset(weekOffset)[6]));
-$('sportWeekSync').addEventListener('click',()=>garminRequest('activities',weekDaysForOffset(weekOffset)[0],weekDaysForOffset(weekOffset)[6]));
+$('sportWeekSync').addEventListener('click',()=>garminRequest('activities',weekDaysForOffset(sportWeekOffset)[0],weekDaysForOffset(sportWeekOffset)[6]));
 function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}function parse(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)}const todayKey=iso(new Date());const latestLoggedDate=Object.keys(state.days).filter(k=>/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(k)&&k<=todayKey&&labels.some(meal=>Number(state.days[k]?.[meal])>0)).sort().pop();let chosen=todayKey,period=7;function save(){localStorage.setItem(KEY,JSON.stringify(state))}function day(s){return state.days[s]||{}}function sum(s){return labels.reduce((n,k)=>n+(Number(day(s)[k])||0),0)}function burnFor(s){return Number(state.garminDays?.[s]?.totalKilocalories)||0}function sportFor(days){const keys=new Set(days);return Object.values(state.garminActivities||{}).filter(a=>keys.has(a.date))}function drawHabits(){
  const container=$('habitChecks');container.replaceChildren();
  const shown=visibleHabits();
@@ -594,7 +597,7 @@ function totals(){
  renderBento();
  if(!$('history').classList.contains('hidden'))history()
 }
-let weekOffset=0;
+let weekOffset=0,sportWeekOffset=0;
 function dateRangeLabel(days){const a=parse(days[0]),b=parse(days[days.length-1]),f=(d,y)=>d.toLocaleDateString('de-DE',y?{day:'2-digit',month:'2-digit',year:'numeric'}:{day:'2-digit',month:'2-digit'});return f(a,a.getFullYear()!==b.getFullYear())+' – '+f(b,true)}
 function lastDays(count){const end=parse(iso(new Date()));return Array.from({length:count},(_,i)=>{const d=new Date(end);d.setDate(end.getDate()-(count-1-i));return iso(d)})}
 function avgSpan(kind,dates){
@@ -670,8 +673,8 @@ function history(){
  const mealBox=$('intakeMeals');mealBox.replaceChildren();
  labels.forEach((k,j)=>{const vals=pool.map(d=>Number(day(d)[k])||0),v=has&&vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0,c=document.createElement('div');c.className='mchip';c.innerHTML='<i class="dot m'+j+'"></i><span>'+k+'</span><b>'+(v>0?fmt(v):'–')+'</b>';mealBox.append(c)});
  $('intakeWeekLabel').textContent=dateRangeLabel(days);$('burnWeekLabel').textContent=dateRangeLabel(days);
- $('intakeNextWeek').hidden=weekOffset===0;$('burnNextWeek').hidden=weekOffset===0;$('sportNextWeek').hidden=weekOffset===0;
- drawComparisonChart(days);drawAverages('intakeAverages','intake');drawAverages('burnAverages','burn');$('sportWeekLabel').textContent=dateRangeLabel(days);
+ $('intakeNextWeek').hidden=weekOffset===0;$('burnNextWeek').hidden=weekOffset===0;
+ drawComparisonChart(days);drawAverages('intakeAverages','intake');drawAverages('burnAverages','burn');
 }
 function drawComparisonChart(days){
  const svg=$('compareChart');if(!svg)return;
@@ -870,10 +873,10 @@ $('sportYearNext').onclick=()=>stepSportYear(1);
 document.querySelectorAll('[data-sy-sort]').forEach(b=>b.addEventListener('click',()=>{sportView.sort=b.dataset.sySort;document.querySelectorAll('[data-sy-sort]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});renderSportList(sportYearItems())}));
 function setSportPeriod(period){const year=period==='year';$('sportWeekView').classList.toggle('hidden',year);$('sportYearView').classList.toggle('hidden',!year);$('sportWeekView').classList.toggle('hidden',year);$('sportYearView').classList.toggle('hidden',!year);$('sportShowWeek').classList.toggle('active',!year);$('sportShowYear').classList.toggle('active',year);$('sportShowWeek').setAttribute('aria-pressed',String(!year));$('sportShowYear').setAttribute('aria-pressed',String(year))}
 $('sportShowWeek').onclick=()=>setSportPeriod('week');$('sportShowYear').onclick=()=>setSportPeriod('year');
-$('sportYearSync').onclick=()=>{const range=sportYearRange();garminRequest('activities',range.start,range.end).then(result=>{if(result){initSportYear();renderSportActivities(weekDaysForOffset(weekOffset))}})};
-function renderSportActivities(days=weekDaysForOffset(weekOffset)){
+$('sportYearSync').onclick=()=>{const range=sportYearRange();garminRequest('activities',range.start,range.end).then(result=>{if(result){initSportYear();renderSportActivities(weekDaysForOffset(sportWeekOffset))}})};
+function renderSportActivities(days=weekDaysForOffset(sportWeekOffset)){
  const items=sportFor(days),t=items.reduce((s,a)=>{s.cal+=Number(a.calories)||0;s.sec+=Number(a.duration)||0;return s},{cal:0,sec:0});
- $('sportWeekLabel').textContent=dateRangeLabel(days);
+ $('sportWeekLabel').textContent=dateRangeLabel(days);$('sportNextWeek').hidden=sportWeekOffset===0;
  $('sportCount').textContent=String(items.length);$('sportDuration').textContent=formatSportDuration(t.sec);$('sportCalories').textContent=fmt(t.cal);
  const goal=Number(state.sportWeekGoal)||0,gbox=$('sportWeekGoalBox'),showGoal=state.sportWeekGoalEnabled===true&&goal>0;
  gbox.classList.toggle('hidden',!showGoal);
@@ -897,11 +900,12 @@ $('sportWeekGoalInput').value=state.sportWeekGoal||'';
 $('sportWeekGoalEnabled').checked=state.sportWeekGoalEnabled===true;
 $('saveSportWeekGoal').onclick=()=>{const raw=String($('sportWeekGoalInput').value).trim(),value=raw===''?0:Number(raw);if(!Number.isFinite(value)||value<0||value>100000){alert('Bitte ein Wochenziel zwischen 0 und 100.000 kcal eingeben.');return}state.sportWeekGoal=Math.round(value);save();renderHomeSport();};
 $('sportWeekGoalEnabled').onchange=()=>{state.sportWeekGoalEnabled=$('sportWeekGoalEnabled').checked;save();renderHomeSport();};
-async function loadSportActivities(){initSportYear();renderSportActivities(weekDaysForOffset(weekOffset))}
-function changeWeek(delta){weekOffset=Math.max(0,weekOffset+delta);history();if(!$('sportPanel').classList.contains('hidden'))loadSportActivities()}function currentWeek(){weekOffset=0;history();if(!$('sportPanel').classList.contains('hidden'))loadSportActivities()}
-$('intakeTodayWeek').onclick=currentWeek;$('burnTodayWeek').onclick=currentWeek;$('sportTodayWeek').onclick=currentWeek;$('intakePrevWeek').onclick=()=>changeWeek(1);$('burnPrevWeek').onclick=()=>changeWeek(1);$('sportPrevWeek').onclick=()=>changeWeek(1);$('intakeNextWeek').onclick=()=>changeWeek(-1);$('burnNextWeek').onclick=()=>changeWeek(-1);$('sportNextWeek').onclick=()=>changeWeek(-1);
-function setChartTab(which){const panels={intake:'intakePanel',burn:'burnPanel',sport:'sportPanel',habits:'habitStatsSection'};Object.entries(panels).forEach(([key,id])=>$(id).classList.toggle('hidden',key!==which));const buttons={intake:'showIntakeChart',burn:'showBurnChart',sport:'showSportChart',habits:'showHabitChart'};Object.entries(buttons).forEach(([key,id])=>{$(id).classList.toggle('active',key===which);$(id).setAttribute('aria-pressed',String(key===which))});if(which==='sport')loadSportActivities();if(which==='habits')drawHabitStats()}
-$('showIntakeChart').onclick=()=>setChartTab('intake');$('showBurnChart').onclick=()=>setChartTab('burn');$('showSportChart').onclick=()=>setChartTab('sport');$('showHabitChart').onclick=()=>setChartTab('habits');$('homeSportOpen').onclick=()=>{tab('history');setChartTab('sport')};
+async function loadSportActivities(){initSportYear();renderSportActivities(weekDaysForOffset(sportWeekOffset))}
+function changeWeek(delta){weekOffset=Math.max(0,weekOffset+delta);history()}function currentWeek(){weekOffset=0;history()}
+function changeSportWeek(delta){sportWeekOffset=Math.max(0,sportWeekOffset+delta);loadSportActivities()}function currentSportWeek(){sportWeekOffset=0;loadSportActivities()}
+$('intakeTodayWeek').onclick=currentWeek;$('burnTodayWeek').onclick=currentWeek;$('sportTodayWeek').onclick=currentSportWeek;$('intakePrevWeek').onclick=()=>changeWeek(1);$('burnPrevWeek').onclick=()=>changeWeek(1);$('sportPrevWeek').onclick=()=>changeSportWeek(1);$('intakeNextWeek').onclick=()=>changeWeek(-1);$('burnNextWeek').onclick=()=>changeWeek(-1);$('sportNextWeek').onclick=()=>changeSportWeek(-1);
+function setChartTab(which){const panels={intake:'intakePanel',burn:'burnPanel',habits:'habitStatsSection'};Object.entries(panels).forEach(([key,id])=>$(id).classList.toggle('hidden',key!==which));const buttons={intake:'showIntakeChart',burn:'showBurnChart',habits:'showHabitChart'};Object.entries(buttons).forEach(([key,id])=>{$(id).classList.toggle('active',key===which);$(id).setAttribute('aria-pressed',String(key===which))});if(which==='habits')drawHabitStats()}
+$('showIntakeChart').onclick=()=>setChartTab('intake');$('showBurnChart').onclick=()=>setChartTab('burn');$('showHabitChart').onclick=()=>setChartTab('habits');$('homeSportOpen').onclick=()=>tab('sport');
 
 function weightSyncStartDate(){
  const dates=Object.keys(state.weights||{}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
@@ -1101,12 +1105,18 @@ const weightPeriodControls=$('weight').querySelector('.weight-periods');weightPe
 $('saveWeightMin').onclick=()=>{const v=Number($('weightMinInput').value);if(!Number.isFinite(v)||v<1||v>500){alert('Bitte ein Mindestgewicht zwischen 1 und 500 kg eingeben.');return}state.weightMin=v;save();drawWeight();$('healthImportStatus').textContent='Importfilter gespeichert: Es werden nur Messwerte über '+v.toLocaleString('de-DE')+' kg berücksichtigt.';};
 $('saveWeightGoal').onclick=()=>{const v=Number(String($('weightGoalInput').value).replace(',','.'));if(!Number.isFinite(v)||v<=0||v>500){alert('Bitte ein gültiges Zielgewicht in kg eingeben.');return}state.weightGoal=Math.round(v*10)/10;save();drawWeight()};
 $('clearWeights').onclick=()=>{if(!confirm('Alle importierten Gewichtsdaten und Löschmarkierungen wirklich löschen?'))return;state.weights={};state.weightTimes={};state.weightExcludedDates={};save();drawWeight();$('healthImportStatus').textContent='Gewichtsdaten und Löschmarkierungen wurden gelöscht.'};
-function shift(n){let d=parse(chosen);d.setDate(d.getDate()+n);chosen=iso(d);draw();history()}$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('todayButton').onclick=()=>{chosen=iso(new Date());draw();history()};$('date').onchange=e=>{if(e.target.value){chosen=e.target.value;draw();history()}};$('goal').onchange=e=>{let n=Math.round(Number(e.target.value));if(n>0){state.goal=n;save()}draw();history()};function tab(which){const titles={today:greeting(),food:'Essen',history:'Statistik',weight:'Gewicht',more:'Mehr'};$('pageTitle').textContent=titles[which]||'Heute';window.scrollTo(0,0);let h=which==='history',m=which==='more',w=which==='weight',f=which==='food';$('today').classList.toggle('hidden',h||m||w||f);$('food').classList.toggle('hidden',!f);$('history').classList.toggle('hidden',!h);$('more').classList.toggle('hidden',!m);$('weight').classList.toggle('hidden',!w);$('tabToday').classList.toggle('active',!h&&!m&&!w&&!f);$('tabFood').classList.toggle('active',f);$('tabWeight').classList.toggle('active',w);$('tabHistory').classList.toggle('active',h);$('tabMore').classList.toggle('active',m);if(h)history();if(w)drawWeight();if(f){draw();renderHabitEditor()}if(which==='today')renderBento()}$('homeFoodOpen').onclick=()=>tab('food');$('homeWeightOpen').onclick=()=>tab('weight');$('tabToday').onclick=()=>tab('today');$('tabFood').onclick=()=>tab('food');$('tabWeight').onclick=()=>tab('weight');$('tabHistory').onclick=()=>tab('history');$('tabMore').onclick=()=>tab('more');$('simpleModeToggle').checked=state.simpleMode;function applySimpleMode(){document.body.classList.toggle('simple-mode',state.simpleMode);$('simpleModeToggle').checked=state.simpleMode;if(state.simpleMode){setChartTab('intake');tab('food')}}$('simpleModeToggle').addEventListener('change',e=>{state.simpleMode=e.target.checked;save();applySimpleMode()});function exportBackup(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kalorien-sicherung-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}$('backupToday').onclick=exportBackup;function openRestore(){$('importFile').click()}$('restoreToday').onclick=openRestore;$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!obj||!obj.days||typeof obj.days!=='object'||Array.isArray(obj.days)||!Number.isFinite(Number(obj.goal))||Number(obj.goal)<=0)throw Error();for(const [date,meals] of Object.entries(obj.days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!meals||typeof meals!=='object'||Array.isArray(meals))throw Error();for(const [key,value] of Object.entries(meals)){if(key==='garmin')continue;else if(key==='habits'){if(!value||typeof value!=='object'||Array.isArray(value))throw Error();for(const [habitKey,checked] of Object.entries(value)){if(!/^[a-z0-9_-]{1,40}$/i.test(habitKey)||typeof checked!=='boolean')throw Error()}}else if(!labels.includes(key)||!Number.isFinite(Number(value))||Number(value)<0)throw Error()}}if(!confirm('Backup mit den vorhandenen Daten zusammenführen? Vorhandene Einträge bleiben erhalten; fehlende Tage und Werte werden ergänzt.'))return;const mergedDays={...state.days};for(const [date,backupDay] of Object.entries(obj.days)){const currentDay=mergedDays[date]&&typeof mergedDays[date]==='object'?mergedDays[date]:{};const mergedDay={...backupDay,...currentDay};if(backupDay.habits||currentDay.habits)mergedDay.habits={...(backupDay.habits||{}),...(currentDay.habits||{})};delete mergedDay.garmin;mergedDays[date]=mergedDay}const mergedWeights={...(obj.weights&&typeof obj.weights==='object'&&!Array.isArray(obj.weights)?obj.weights:{}),...(state.weights&&typeof state.weights==='object'&&!Array.isArray(state.weights)?state.weights:{})};const mergedWeightExclusions={...(obj.weightExcludedDates&&typeof obj.weightExcludedDates==='object'&&!Array.isArray(obj.weightExcludedDates)?obj.weightExcludedDates:{}),...(state.weightExcludedDates&&typeof state.weightExcludedDates==='object'&&!Array.isArray(state.weightExcludedDates)?state.weightExcludedDates:{})};state={...obj,...state,days:mergedDays,weights:mergedWeights,weightExcludedDates:mergedWeightExclusions,goal:Number.isFinite(Number(state.goal))&&Number(state.goal)>0?Number(state.goal):Number(obj.goal),habitConfig:cleanHabitConfig(state.habitConfig||obj.habitConfig),weightGoal:Number.isFinite(Number(state.weightGoal))&&Number(state.weightGoal)>0?Number(state.weightGoal):(Number.isFinite(Number(obj.weightGoal))&&Number(obj.weightGoal)>0?Number(obj.weightGoal):null)};save();draw();drawWeight();renderHabitEditor();history();alert('Backup erfolgreich mit vorhandenen Daten zusammengeführt.')}catch{alert('Ungültige Backup-Datei')}e.target.value=''};const THEMES=[
+function shift(n){let d=parse(chosen);d.setDate(d.getDate()+n);chosen=iso(d);draw();history()}$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('todayButton').onclick=()=>{chosen=iso(new Date());draw();history()};$('date').onchange=e=>{if(e.target.value){chosen=e.target.value;draw();history()}};$('goal').onchange=e=>{let n=Math.round(Number(e.target.value));if(n>0){state.goal=n;save()}draw();history()};function tab(which){const titles={today:greeting(),food:'Essen',history:'Statistik',sport:'Sport',weight:'Gewicht',more:'Mehr'};$('pageTitle').textContent=titles[which]||'Heute';window.scrollTo(0,0);let h=which==='history',s=which==='sport',m=which==='more',w=which==='weight',f=which==='food';$('today').classList.toggle('hidden',h||s||m||w||f);$('food').classList.toggle('hidden',!f);$('history').classList.toggle('hidden',!h);$('sport').classList.toggle('hidden',!s);$('more').classList.toggle('hidden',!m);$('weight').classList.toggle('hidden',!w);$('tabToday').classList.toggle('active',!h&&!s&&!m&&!w&&!f);$('tabFood').classList.toggle('active',f);$('tabWeight').classList.toggle('active',w);$('tabHistory').classList.toggle('active',h);$('tabSport').classList.toggle('active',s);$('tabMore').classList.toggle('active',m);if(h)history();if(s)loadSportActivities();if(w)drawWeight();if(f){draw();renderHabitEditor()}if(which==='today')renderBento()}$('homeFoodOpen').onclick=()=>tab('food');$('homeWeightOpen').onclick=()=>tab('weight');$('tabToday').onclick=()=>tab('today');$('tabFood').onclick=()=>tab('food');$('tabWeight').onclick=()=>tab('weight');$('tabHistory').onclick=()=>tab('history');$('tabSport').onclick=()=>tab('sport');$('tabMore').onclick=()=>tab('more');$('simpleModeToggle').checked=state.simpleMode;function applySimpleMode(){document.body.classList.toggle('simple-mode',state.simpleMode);$('simpleModeToggle').checked=state.simpleMode;if(state.simpleMode){setChartTab('intake');tab('food')}}$('simpleModeToggle').addEventListener('change',e=>{state.simpleMode=e.target.checked;save();applySimpleMode()});function exportBackup(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kalorien-sicherung-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}$('backupToday').onclick=exportBackup;function openRestore(){$('importFile').click()}$('restoreToday').onclick=openRestore;$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!obj||!obj.days||typeof obj.days!=='object'||Array.isArray(obj.days)||!Number.isFinite(Number(obj.goal))||Number(obj.goal)<=0)throw Error();for(const [date,meals] of Object.entries(obj.days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!meals||typeof meals!=='object'||Array.isArray(meals))throw Error();for(const [key,value] of Object.entries(meals)){if(key==='garmin')continue;else if(key==='habits'){if(!value||typeof value!=='object'||Array.isArray(value))throw Error();for(const [habitKey,checked] of Object.entries(value)){if(!/^[a-z0-9_-]{1,40}$/i.test(habitKey)||typeof checked!=='boolean')throw Error()}}else if(!labels.includes(key)||!Number.isFinite(Number(value))||Number(value)<0)throw Error()}}if(!confirm('Backup mit den vorhandenen Daten zusammenführen? Vorhandene Einträge bleiben erhalten; fehlende Tage und Werte werden ergänzt.'))return;const mergedDays={...state.days};for(const [date,backupDay] of Object.entries(obj.days)){const currentDay=mergedDays[date]&&typeof mergedDays[date]==='object'?mergedDays[date]:{};const mergedDay={...backupDay,...currentDay};if(backupDay.habits||currentDay.habits)mergedDay.habits={...(backupDay.habits||{}),...(currentDay.habits||{})};delete mergedDay.garmin;mergedDays[date]=mergedDay}const mergedWeights={...(obj.weights&&typeof obj.weights==='object'&&!Array.isArray(obj.weights)?obj.weights:{}),...(state.weights&&typeof state.weights==='object'&&!Array.isArray(state.weights)?state.weights:{})};const mergedWeightExclusions={...(obj.weightExcludedDates&&typeof obj.weightExcludedDates==='object'&&!Array.isArray(obj.weightExcludedDates)?obj.weightExcludedDates:{}),...(state.weightExcludedDates&&typeof state.weightExcludedDates==='object'&&!Array.isArray(state.weightExcludedDates)?state.weightExcludedDates:{})};state={...obj,...state,days:mergedDays,weights:mergedWeights,weightExcludedDates:mergedWeightExclusions,goal:Number.isFinite(Number(state.goal))&&Number(state.goal)>0?Number(state.goal):Number(obj.goal),habitConfig:cleanHabitConfig(state.habitConfig||obj.habitConfig),weightGoal:Number.isFinite(Number(state.weightGoal))&&Number(state.weightGoal)>0?Number(state.weightGoal):(Number.isFinite(Number(obj.weightGoal))&&Number(obj.weightGoal)>0?Number(obj.weightGoal):null)};save();draw();drawWeight();renderHabitEditor();history();alert('Backup erfolgreich mit vorhandenen Daten zusammengeführt.')}catch{alert('Ungültige Backup-Datei')}e.target.value=''};const THEMES=[
  {id:'auto',name:'Automatisch',mode:null,sw:{bg:'linear-gradient(90deg,#f2f4f7 50%,#0d1311 50%)',card:'linear-gradient(90deg,#fff 50%,#162019 50%)',ink:'linear-gradient(90deg,#14231e 50%,#eaf2ee 50%)'}},
  {id:'light',name:'Hell',mode:'light',sw:{bg:'#f2f4f7',card:'#fff',ink:'#14231e'}},
  {id:'dark',name:'Dunkel',mode:'dark',sw:{bg:'#0d1311',card:'#162019',ink:'#eaf2ee'}},
  {id:'midnight',name:'Mitternacht',mode:'dark',sw:{bg:'#000',card:'#0d1110',ink:'#f2f5f4'}},
  {id:'sand',name:'Sand',mode:'light',sw:{bg:'#f5f0e6',card:'#fffcf6',ink:'#2d2619'}},
+ {id:'sky',name:'Himmel',mode:'light',sw:{bg:'#eaf3fb',card:'#fbfdff',ink:'#142433'}},
+ {id:'rose',name:'Rosé',mode:'light',sw:{bg:'#fbeff1',card:'#fffafb',ink:'#2e1a20'}},
+ {id:'lavender',name:'Lavendel',mode:'light',sw:{bg:'#f1eefa',card:'#fcfbff',ink:'#241d38'}},
+ {id:'mint',name:'Mint',mode:'light',sw:{bg:'#e8f5ef',card:'#fafffc',ink:'#13261d'}},
+ {id:'lemon',name:'Zitrone',mode:'light',sw:{bg:'#fbf8e4',card:'#fffefa',ink:'#2a2810'}},
+ {id:'stone',name:'Stein',mode:'light',sw:{bg:'#eceae7',card:'#fbfaf9',ink:'#1f1d1b'}},
  {id:'ocean',name:'Ozean',mode:'dark',sw:{bg:'#0a1220',card:'#121c30',ink:'#e8eefb'}}
 ];
 const ACCENTS=[{id:'green',name:'Grün',color:'#10a37f'},{id:'blue',name:'Blau',color:'#2f7df6'},{id:'violet',name:'Violett',color:'#7c5cf0'},{id:'orange',name:'Orange',color:'#f2780c'},{id:'pink',name:'Pink',color:'#e8478b'}];
@@ -1177,13 +1187,6 @@ function weightSeries(daysBack){
  const start=iso(new Date(Date.now()-daysBack*86400000));
  return Object.entries(state.weights||{}).filter(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>=start&&Number(v)>0).sort((a,b)=>a[0].localeCompare(b[0])).map(([d,v])=>Number(v));
 }
-function drawSpark(svg,values,W,H,lineClass,areaClass){
- const el=chartSvg(svg,W,H);svg.setAttribute('preserveAspectRatio','none');
- if(values.length<2)return;
- const lo=Math.min(...values),hi=Math.max(...values),pad=(hi-lo||1)*.15,min=lo-pad,max=hi+pad;
- const pts=values.map((v,i)=>[2+i*(W-4)/(values.length-1),2+(max-v)/(max-min)*(H-4)]),d=pts.map(p=>p.join(',')).join(' ');
- el('polygon',{class:areaClass,points:d+' '+pts.at(-1)[0]+','+H+' '+pts[0][0]+','+H});el('polyline',{class:lineClass,points:d});
-}
 const fmtKg=v=>Number(v).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
 const signed=(v,digits=1)=>(v>0?'+':v<0?'−':'±')+Math.abs(v).toLocaleString('de-DE',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 function renderHomeHabits(){
@@ -1211,7 +1214,6 @@ function renderBento(){
  });
  // Gewicht
  const series=weightSeries(30),latest=Object.keys(state.weights||{}).sort().at(-1);
- drawSpark($('homeWeightSpark'),series,100,34,'sp-line','sp-area');
  $('homeWeightDelta').textContent=series.length>1?signed(series.at(-1)-series[0])+' kg in 30 Tagen':latest?'Letzter Messwert':'Noch keine Messung';
  $('homeWeightGoal').textContent=Number(state.weightGoal)>0?fmtKg(state.weightGoal)+' kg':'–';
  // Serie

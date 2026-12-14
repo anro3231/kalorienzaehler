@@ -28,7 +28,7 @@ Im Supabase-Dashboard unter **Edge Functions → Secrets** zwei Secrets anlegen:
 
 Weder den Garmin-Schlüssel noch das Zugriffspasswort in GitHub, in den Quellcode oder in öffentliche Nachrichten kopieren. Das Zugriffspasswort wird beim Abruf in der App abgefragt und nicht gespeichert.
 
-Die Funktion tauscht den Personal API Key serverseitig gegen ein 24-Stunden-Bearer-Token und lädt Tageskalorien (`totalKilocalories`, `activeKilocalories`, `bmrKilocalories`), Gewichtsmessungen sowie Sportaktivitäten. Die App speichert die importierten Werte lokal. Die Synchronisation wird in **Mehr → Garmin Connect** gestartet; Gewicht kann zusätzlich unter **Gewicht → Garmin Connect** aktualisiert werden. Die Sporteinheiten erscheinen in **Statistik → Sport** und auf der Startseite. Das App-Passwort wird nur im Arbeitsspeicher der aktuellen Sitzung gehalten und kann über „Passwort löschen“ verworfen werden.
+Die Funktion tauscht den Personal API Key serverseitig gegen ein 24-Stunden-Bearer-Token und lädt Tageskalorien (`totalKilocalories`, `activeKilocalories`, `bmrKilocalories`), Gewichtsmessungen sowie Sportaktivitäten. Die App speichert die importierten Werte lokal. Die Synchronisation wird in **Mehr → Garmin Connect** gestartet; Gewicht kann zusätzlich unter **Gewicht → Garmin Connect** aktualisiert werden. Die Sporteinheiten erscheinen im Tab **Sport** und auf der Startseite. Das App-Passwort wird nur im Arbeitsspeicher der aktuellen Sitzung gehalten und kann über „Passwort löschen“ verworfen werden.
 
 Garmin-Personal-API-Schlüssel laufen entsprechend der bei Garmin gewählten Laufzeit ab. Bei Ablauf muss ein neuer Schlüssel in den Supabase Secrets hinterlegt werden.
 
