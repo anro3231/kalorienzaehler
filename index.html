@@ -278,9 +278,6 @@ body{background-image:radial-gradient(120% 46% at 50% -6%,color-mix(in srgb,var(
 .wx-tile strong{display:block;margin-top:2px;font-size:18px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .wx-tile small{display:block;margin-top:1px;font-size:11px;color:var(--muted)}
 .wx-tile.wide{grid-column:1/-1}
-.gm-tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.gm-tiles .wx-tile strong{font-size:22px}
-.gm-tiles .wx-tile small{min-height:1.3em;line-height:1.3}
 
 /* Sport-Übersicht */
 .sy-months{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:2px -4px 12px;padding:2px 4px}
@@ -444,9 +441,7 @@ body.simple-mode #showBurnChart,body.simple-mode #burnPanel{display:none!importa
 <p class="subtle" id="sportStatus" aria-live="polite"></p>
 <div class="sw-list-head"><h3>Einheiten der Woche</h3></div>
 <div class="sport-activity-list" id="sportActivityList"></div></div>
-<div class="card" id="garminMetricsCard"><div class="card-head"><h2>Fitness-Status</h2><div class="card-actions"><span class="subtle" id="gmDate"></span><button id="sportMetricsSync" class="icon-btn home-sync-icon" type="button" aria-label="Fitness-Status von Garmin aktualisieren">↻</button></div></div>
-<div class="wx-stats sw-tiles gm-tiles"><div class="wx-tile hidden" id="gmReadinessTile"><span>Bereitschaft</span><strong id="gmReadiness">–</strong><small id="gmReadinessSub">&nbsp;</small></div><div class="wx-tile"><span>Akute Belastung</span><strong id="gmLoad">–</strong><small id="gmLoadSub">&nbsp;</small></div><div class="wx-tile"><span>VO₂max</span><strong id="gmVo2">–</strong><small id="gmVo2Sub">ml/kg/min</small></div></div>
-<p class="subtle" id="gmStatus" aria-live="polite"></p></div></div>
+</div>
 <div id="sportYearView" class="hidden"><div class="card"><div class="card-head"><h2>Aktivitäten</h2><button id="sportYearSync" class="icon-btn home-sync-icon" type="button" aria-label="Sportdaten für den Zeitraum von Garmin aktualisieren">↻</button></div>
 <div class="seg in-card" role="group" aria-label="Zeitraum"><button id="sportPeriodYear" type="button" class="active" aria-pressed="true">Jahr</button><button id="sportPeriodMonth" type="button" aria-pressed="false">Monat</button></div>
 <div class="week-nav"><button id="sportYearPrev" type="button" aria-label="Vorheriges Jahr">‹</button><strong id="sportYearLabel"></strong><button id="sportYearNext" type="button" aria-label="Nächstes Jahr">›</button></div>
@@ -489,7 +484,7 @@ body.simple-mode #showBurnChart,body.simple-mode #burnPanel{display:none!importa
 <button id="tabWeight" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8.5 9.5a4.2 4.2 0 0 1 7 0"/><path d="M12 9.5l1.8-1.6"/></svg>Gewicht</button>
 <button id="tabMore" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h2"/><path d="M10 17h10"/><circle cx="8" cy="17" r="2"/></svg>Mehr</button>
 </div></nav><script>
-let weightPeriod='days';const KEY='kalorien-tagebuch-v1',labels=['Frühstück','Mittagessen','Abendessen','Snacks'];let state;try{state=JSON.parse(localStorage.getItem(KEY))||{}}catch{state={}}if(!state.days||typeof state.days!=='object')state.days={};if(!Number.isFinite(Number(state.goal))||Number(state.goal)<=0)state.goal=2000;if(!state.weights||typeof state.weights!=='object'||Array.isArray(state.weights))state.weights={};if(!state.weightTimes||typeof state.weightTimes!=='object'||Array.isArray(state.weightTimes))state.weightTimes={};if(!state.weightExcludedDates||typeof state.weightExcludedDates!=='object'||Array.isArray(state.weightExcludedDates))state.weightExcludedDates={};if(!Number.isFinite(Number(state.weightGoal))||Number(state.weightGoal)<=0)state.weightGoal=null;if(!Number.isFinite(Number(state.weightMin))||Number(state.weightMin)<1||Number(state.weightMin)>500)state.weightMin=80;if(!Number.isFinite(Number(state.sportWeekGoal))||Number(state.sportWeekGoal)<0)state.sportWeekGoal=0;if(typeof state.sportWeekGoalEnabled!=='boolean')state.sportWeekGoalEnabled=true;if(typeof state.simpleMode!=='boolean')state.simpleMode=false;save();
+let weightPeriod='days';const KEY='kalorien-tagebuch-v1',labels=['Frühstück','Mittagessen','Abendessen','Snacks'];let state;try{state=JSON.parse(localStorage.getItem(KEY))||{}}catch{state={}}if(!state.days||typeof state.days!=='object')state.days={};if(!Number.isFinite(Number(state.goal))||Number(state.goal)<=0)state.goal=2000;if(!state.weights||typeof state.weights!=='object'||Array.isArray(state.weights))state.weights={};if(!state.weightTimes||typeof state.weightTimes!=='object'||Array.isArray(state.weightTimes))state.weightTimes={};if(!state.weightExcludedDates||typeof state.weightExcludedDates!=='object'||Array.isArray(state.weightExcludedDates))state.weightExcludedDates={};if(!Number.isFinite(Number(state.weightGoal))||Number(state.weightGoal)<=0)state.weightGoal=null;if(!Number.isFinite(Number(state.weightMin))||Number(state.weightMin)<1||Number(state.weightMin)>500)state.weightMin=80;if(!Number.isFinite(Number(state.sportWeekGoal))||Number(state.sportWeekGoal)<0)state.sportWeekGoal=0;if(typeof state.sportWeekGoalEnabled!=='boolean')state.sportWeekGoalEnabled=true;if(typeof state.simpleMode!=='boolean')state.simpleMode=false;delete state.garminMetrics;Object.values(state.garminActivities||{}).forEach(a=>{delete a.vo2Max;delete a.trainingLoad});save();
 const defaultHabits=[{id:'softdrink',name:'Kein Softdrink',enabled:true},{id:'sweets',name:'Keine Süßigkeiten',enabled:true},{id:'coffee',name:'Kein Kaffee',enabled:true}];
 function cleanHabitConfig(raw){const seen=new Set();const out=[];for(const h of Array.isArray(raw)?raw:defaultHabits){if(!h||typeof h.id!=='string'||!(/^[a-z0-9_-]{1,40}$/i).test(h.id)||seen.has(h.id))continue;const name=String(h.name||'').trim().slice(0,45);if(!name)continue;out.push({id:h.id,name,enabled:h.enabled!==false});seen.add(h.id);if(out.length>=12)break}return out}
 state.habitConfig=cleanHabitConfig(state.habitConfig);
@@ -515,7 +510,7 @@ async function garminRequest(mode,startDate,endDate){
  try{session=await getGarminSession()}catch(error){alert(error.message);return null}
  if(!session)return null;
  garminSyncInProgress=true;
- const activeSyncButtons=mode==='weight'?['homeWeightSync','weightSyncIcon']:mode==='activities'?['homeSportSync','sportWeekSync','sportYearSync','sportMetricsSync']:mode==='daily'?['burnWeekSync']:mode==='metrics'?['sportMetricsSync'] : [];
+ const activeSyncButtons=mode==='weight'?['homeWeightSync','weightSyncIcon']:mode==='activities'?['homeSportSync','sportWeekSync','sportYearSync']:mode==='daily'?['burnWeekSync']:[];
  activeSyncButtons.forEach(id=>{const b=$(id);if(b){b.disabled=true;b.classList.add('is-loading');b.setAttribute('aria-busy','true')}});
  const status=$('garminStatus');if(status)status.textContent='Garmin-Daten werden geladen …';
  document.querySelectorAll('#headerGarminSpinner').forEach(x=>x.classList.remove('hidden'));
@@ -525,12 +520,10 @@ async function garminRequest(mode,startDate,endDate){
   if(!response.ok){if(response.status===401)localStorage.removeItem(GARMIN_SESSION_KEY);throw new Error(data.error||'Garmin-Synchronisierung fehlgeschlagen ('+response.status+').');}
   if(data.daily){state.garminDays=state.garminDays||{};data.daily.forEach(x=>{if(x.date)state.garminDays[x.date]=x})}
   if(data.weights){state.weights=state.weights||{};state.weightTimes=state.weightTimes||{};data.weights.forEach(x=>{if(x.date&&Number(x.weight)>0&&!state.weightExcludedDates?.[x.date]){state.weights[x.date]=Number(x.weight);if(x.time)state.weightTimes[x.date]=x.time}})}
-  if(data.activities){state.garminActivities=state.garminActivities||{};data.activities.forEach(x=>{if(x.id)state.garminActivities[String(x.id)]=x})}
-  if(data.metrics?.date){const m=data.metrics;if(['acuteLoad','vo2Max','readinessScore'].some(k=>m[k]!=null)){state.garminMetrics=state.garminMetrics||{};state.garminMetrics[m.date]=m}}
-  if(mode==='metrics')gmNote=!('metrics' in data)?'Die Supabase-Function liefert noch keinen Fitness-Status. Bitte garmin-sync neu bereitstellen.':'';
+  if(data.activities){state.garminActivities=state.garminActivities||{};data.activities.forEach(x=>{if(x.id){delete x.vo2Max;delete x.trainingLoad;state.garminActivities[String(x.id)]=x}})}
   state.garminLastSync=new Date().toISOString();save();draw();drawWeight();history();renderHomeSport();
-  if(!$('sport').classList.contains('hidden')){initSportYear();renderSportActivities(weekDaysForOffset(sportWeekOffset));renderSportMetrics();}
-  const msg=mode==='metrics'?(data.metrics?.errors?.length?'Fitness-Status teilweise von Garmin geliefert.':'Fitness-Status aktualisiert.'):'Garmin synchronisiert: '+(data.daily?.length||0)+' Tage, '+(data.weights?.length||0)+' Gewichtsmessungen, '+(data.activities?.length||0)+' Sporteinheiten.';
+  if(!$('sport').classList.contains('hidden')){initSportYear();renderSportActivities(weekDaysForOffset(sportWeekOffset));}
+  const msg='Garmin synchronisiert: '+(data.daily?.length||0)+' Tage, '+(data.weights?.length||0)+' Gewichtsmessungen, '+(data.activities?.length||0)+' Sporteinheiten.';
   if(status)status.textContent=msg;
   if($('garminWeightStatus'))$('garminWeightStatus').textContent='';
   if($('sportStatus'))$('sportStatus').textContent='';
@@ -852,32 +845,8 @@ function renderSportList(items){
   row.append(btn,bar,subs);list.append(row);
  });
 }
-const READINESS_DE={PRIME:'Bestens',HIGH:'Gut',MODERATE:'Mittel',LOW:'Niedrig',POOR:'Schlecht'},LOAD_STATUS_DE={OPTIMAL:'Optimal',LOW:'Niedrig',HIGH:'Hoch',VERY_HIGH:'Sehr hoch',VERY_LOW:'Sehr niedrig'};
-let gmNote='';
-function deriveFitnessFromActivities(){
- const acts=Object.values(state.garminActivities||{}),today=iso(new Date()),from7=iso(new Date(Date.now()-6*86400000));
- const withVo2=acts.filter(a=>Number(a.vo2Max)>0).sort((a,b)=>String(b.startTimeLocal||b.date).localeCompare(String(a.startTimeLocal||a.date)));
- const hasLoad=acts.some(a=>Number(a.trainingLoad)>0),loadSince=from=>acts.filter(a=>a.date>=from&&a.date<=today).reduce((n,a)=>n+(Number(a.trainingLoad)||0),0);
- return {vo2Max:withVo2[0]?.vo2Max??null,acuteLoad:hasLoad?loadSince(from7):null};
-}
-function renderSportMetrics(){
- const dates=Object.keys(state.garminMetrics||{}).sort(),m=dates.length?state.garminMetrics[dates.at(-1)]:null,d=deriveFitnessFromActivities(),v=(n,dec=0)=>n==null?'–':Number(n).toLocaleString('de-AT',{maximumFractionDigits:dec}),blank='\u00a0';
- $('gmDate').textContent=state.garminLastSync?new Date(state.garminLastSync).toLocaleDateString('de-AT',{day:'numeric',month:'short'}):'';
- const hasReadiness=m?.readinessScore!=null;$('gmReadinessTile').classList.toggle('hidden',!hasReadiness);document.querySelector('.gm-tiles').classList.toggle('two',!hasReadiness);
- $('gmReadiness').textContent=v(m?.readinessScore);$('gmReadinessSub').textContent=!hasReadiness?blank:READINESS_DE[m.readinessLevel]||m.readinessLevel||blank;
- const load=m?.acuteLoad??d.acuteLoad,fromActivities=m?.acuteLoad==null&&d.acuteLoad!=null;
- $('gmLoad').textContent=v(load);
- if(load==null)$('gmLoadSub').textContent=blank;
- else if(fromActivities)$('gmLoadSub').textContent='letzte 7 Tage';
- else{const range=m.loadMin!=null&&m.loadMax!=null?v(m.loadMin)+'–'+v(m.loadMax):'',stat=m.loadStatus?LOAD_STATUS_DE[m.loadStatus]||m.loadStatus:'';$('gmLoadSub').textContent=[stat,range&&'Ziel '+range].filter(Boolean).join(' · ')||blank}
- const vo2=m?.vo2Max??d.vo2Max;
- $('gmVo2').textContent=v(vo2,1);
- const fallback=load==null&&vo2==null?'Noch keine Werte. Über ↻ aus Garmin laden.':fromActivities||m?.vo2Max==null&&vo2!=null?'Belastung (7 Tage) und VO₂max stammen aus deinen Garmin-Aktivitäten.':'';
- $('gmStatus').textContent=gmNote||fallback;
-}
 function refreshSportYear(){
  try{
-  renderSportMetrics();
   syncSportControls();
   const range=sportYearRange(),items=itemsIn(range),t=sportTotals(items),month=sportView.period==='month';
   $('sportYearTitle').textContent=month?range.label:String(sportView.year);
@@ -906,7 +875,6 @@ document.querySelectorAll('[data-sy-sort]').forEach(b=>b.addEventListener('click
 function setSportPeriod(period){const views={week:'sportWeekView',year:'sportYearView'},buttons={week:'sportShowWeek',year:'sportShowYear'};Object.keys(views).forEach(key=>{$(views[key]).classList.toggle('hidden',key!==period);$(buttons[key]).classList.toggle('active',key===period);$(buttons[key]).setAttribute('aria-pressed',String(key===period))})}
 $('sportShowWeek').onclick=()=>setSportPeriod('week');$('sportShowYear').onclick=()=>setSportPeriod('year');
 $('sportYearSync').onclick=()=>{const range=sportYearRange();garminRequest('activities',range.start,range.end).then(result=>{if(result){initSportYear();renderSportActivities(weekDaysForOffset(sportWeekOffset))}})};
-$('sportMetricsSync').onclick=async()=>{const today=iso(new Date()),result=await garminRequest('activities',iso(new Date(Date.now()-34*86400000)),today);if(result)await garminRequest('metrics',today,today);renderSportMetrics()};
 function renderSportActivities(days=weekDaysForOffset(sportWeekOffset)){
  const items=sportFor(days),t=items.reduce((s,a)=>{s.cal+=Number(a.calories)||0;s.sec+=Number(a.duration)||0;return s},{cal:0,sec:0});
  $('sportWeekLabel').textContent=dateRangeLabel(days);$('sportNextWeek').hidden=sportWeekOffset===0;
@@ -933,7 +901,7 @@ $('sportWeekGoalInput').value=state.sportWeekGoal||'';
 $('sportWeekGoalEnabled').checked=state.sportWeekGoalEnabled===true;
 $('saveSportWeekGoal').onclick=()=>{const raw=String($('sportWeekGoalInput').value).trim(),value=raw===''?0:Number(raw);if(!Number.isFinite(value)||value<0||value>100000){alert('Bitte ein Wochenziel zwischen 0 und 100.000 kcal eingeben.');return}state.sportWeekGoal=Math.round(value);save();renderHomeSport();};
 $('sportWeekGoalEnabled').onchange=()=>{state.sportWeekGoalEnabled=$('sportWeekGoalEnabled').checked;save();renderHomeSport();};
-async function loadSportActivities(){initSportYear();renderSportActivities(weekDaysForOffset(sportWeekOffset));renderSportMetrics()}
+async function loadSportActivities(){initSportYear();renderSportActivities(weekDaysForOffset(sportWeekOffset))}
 function changeWeek(delta){weekOffset=Math.max(0,weekOffset+delta);history()}function currentWeek(){weekOffset=0;history()}
 function changeSportWeek(delta){sportWeekOffset=Math.max(0,sportWeekOffset+delta);loadSportActivities()}function currentSportWeek(){sportWeekOffset=0;loadSportActivities()}
 $('intakeTodayWeek').onclick=currentWeek;$('burnTodayWeek').onclick=currentWeek;$('sportTodayWeek').onclick=currentSportWeek;$('intakePrevWeek').onclick=()=>changeWeek(1);$('burnPrevWeek').onclick=()=>changeWeek(1);$('sportPrevWeek').onclick=()=>changeSportWeek(1);$('intakeNextWeek').onclick=()=>changeWeek(-1);$('burnNextWeek').onclick=()=>changeWeek(-1);$('sportNextWeek').onclick=()=>changeSportWeek(-1);
