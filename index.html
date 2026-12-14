@@ -89,12 +89,6 @@ input[role=switch]:checked::after{transform:translateX(20px)}
 .sport-metric{background:var(--soft);border-radius:16px;padding:11px 6px;text-align:center;min-width:0}
 .sport-metric span{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:3px}
 .sport-metric strong{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sport-goal-card{background:var(--soft);border-radius:16px;padding:12px 14px;margin-bottom:10px}
-.sport-goal-heading{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:8px}
-.sport-goal-heading span{color:var(--muted);font-variant-numeric:tabular-nums}
-.sport-goal-track{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
-.sport-goal-track>div{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--pink));transition:width .7s cubic-bezier(.2,.8,.2,1)}
-.sport-goal-card p{margin-top:8px}
 
 /* Essen */
 .date-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;margin-bottom:16px}
@@ -328,10 +322,8 @@ body{background-image:radial-gradient(120% 46% at 50% -6%,color-mix(in srgb,var(
 .sy-name{font-size:15px;font-weight:700}
 .sy-name::after{content:"›";display:inline-block;margin-left:6px;color:var(--muted);transition:transform .2s}
 .sy-main[aria-expanded=true] .sy-name::after{transform:rotate(90deg)}
-.sy-sub{font-size:12px;color:var(--muted)}
 .sy-val{display:grid;justify-items:end;gap:1px}
 .sy-val b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sy-val em{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}
 .sy-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
 .sy-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--pink));transition:width .7s cubic-bezier(.2,.8,.2,1)}
 .sy-subs{margin-top:10px;border-top:1px solid var(--line)}
@@ -362,6 +354,34 @@ body{background-image:radial-gradient(120% 46% at 50% -6%,color-mix(in srgb,var(
 #forecastBody .wx-tile strong{font-size:16px;white-space:nowrap}
 #forecastBody .wx-tile small{line-height:1.35}
 .wx-read .chip{flex:none;white-space:nowrap}
+
+/* Sport-Kachel */
+.tile-grad{color:#fff;overflow:hidden;background:linear-gradient(150deg,#8b5cf6,#be185d)}
+.tile-grad::after{content:"";position:absolute;right:-60px;top:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.tile-grad>*{position:relative;z-index:1}
+.tile-grad .tile-head h2{font-size:17px}
+.tg-sub{margin-top:1px;font-size:12px;opacity:.85}
+.glass-btn{min-height:34px;padding:6px 14px;border-radius:99px;font-size:13px;color:#fff;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.icon-btn.glass{background:rgba(255,255,255,.2);color:#fff}
+.tile-grad .tile-ctl{background:rgba(255,255,255,.2)}
+.tile-grad .tile-ctl button{background:rgba(255,255,255,.25);color:#fff}
+.sp-main{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.sp-big{white-space:nowrap}
+.sp-big strong{font-size:46px;font-weight:800;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+.sp-big span{margin-left:6px;font-size:15px;font-weight:600;opacity:.85}
+.sp-side{display:flex;gap:16px;text-align:right}
+.sp-side b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.sp-side span{display:block;font-size:11.5px;opacity:.85}
+.sp-goal{margin-top:16px}
+.sp-goal-row{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px;font-size:13px}
+.sp-goal-row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sp-track{height:10px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.sp-track i{display:block;width:0;height:100%;border-radius:99px;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.5);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.sp-bars{margin-top:14px}
+.sp-bars .sp-bar{fill:#fff}
+.sp-bars .sp-bar.none{fill:rgba(255,255,255,.22)}
+.sp-bars .lbl{fill:rgba(255,255,255,.8)}
+.sp-bars .lbl.today{fill:#fff;font-weight:800}
 
 /* Tab-Bar */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 12px calc(8px + env(safe-area-inset-bottom));pointer-events:none}
@@ -395,9 +415,10 @@ body.simple-mode #showBurnChart,body.simple-mode #showSportChart,body.simple-mod
 
 <div class="tile half" data-widget="streak" id="homeStreakCard"><div class="tile-head"><h2>Serie</h2><span class="flame" aria-hidden="true">🔥</span></div><div class="big-number"><span id="homeStreak">0</span> <small id="homeStreakUnit">Tage</small></div><p class="subtle" id="homeStreakNote">im Kalorienziel</p><div class="dots14" id="homeStreakDots" aria-hidden="true"></div></div>
 
-<div class="tile full" data-widget="sport" id="homeSportCard"><div class="tile-head"><div><h2>Sport diese Woche</h2><p class="subtle" id="homeSportWeek">Diese Woche</p></div><div class="card-actions"><button type="button" id="homeSportOpen" class="pill-btn">Details</button><button type="button" class="icon-btn mini home-sync-icon" id="homeSportSync" aria-label="Sporteinheiten dieser Woche von Garmin aktualisieren">↻</button></div></div>
-<div class="sport-metrics"><div class="sport-metric"><span>Einheiten</span><strong id="homeSportCount">–</strong></div><div class="sport-metric"><span>Kalorien</span><strong id="homeSportCalories">–</strong></div><div class="sport-metric"><span>Zeit</span><strong id="homeSportDuration">–</strong></div></div>
-<div id="homeSportGoal" class="sport-goal-card hidden"><div class="sport-goal-heading"><strong>Wochenziel</strong><span id="homeSportGoalLabel">–</span></div><div class="sport-goal-track"><div id="homeSportGoalFill"></div></div><p class="subtle" id="homeSportGoalStatus"></p></div>
+<div class="tile full tile-grad" data-widget="sport" id="homeSportCard"><div class="tile-head"><div><h2>Sport diese Woche</h2><p class="tg-sub" id="homeSportWeek">Diese Woche</p></div><div class="card-actions"><button type="button" id="homeSportOpen" class="glass-btn">Details</button><button type="button" class="icon-btn mini glass home-sync-icon" id="homeSportSync" aria-label="Sporteinheiten dieser Woche von Garmin aktualisieren">↻</button></div></div>
+<div class="sp-main"><div class="sp-big"><strong id="homeSportCalories">–</strong><span>kcal</span></div><div class="sp-side"><div><b id="homeSportCount">–</b><span>Einheiten</span></div><div><b id="homeSportDuration">–</b><span>Zeit</span></div></div></div>
+<div id="homeSportGoal" class="sp-goal hidden"><div class="sp-goal-row"><span id="homeSportGoalStatus"></span><b id="homeSportGoalLabel">–</b></div><div class="sp-track"><i id="homeSportGoalFill"></i></div></div>
+<svg class="chart sp-bars" id="homeSportBars" role="img" aria-label="Sportkalorien pro Tag dieser Woche"></svg>
 </div>
 
 <div class="tile full" data-widget="habits" id="homeHabitsCard"><div class="tile-head"><h2>Tagesziele</h2><span class="chip" id="homeHabitsCount"></span></div><div class="habit-list" id="homeHabits"></div></div>
@@ -707,11 +728,18 @@ function drawComparisonChart(days){
  $('burnTiles').innerHTML='<div class="wx-tile"><span><i class="dotk intake-key"></i>Aufgenommen</span><strong>'+(selIn===null||selIn===0&&!burnSel?'–':fmt(selIn)+' kcal')+'</strong></div><div class="wx-tile"><span><i class="dotk burn-key"></i>Verbraucht (Garmin)</span><strong>'+(out===null?'–':fmt(out)+' kcal')+'</strong></div>';
 }
 function formatSportDuration(seconds){const m=Math.round((Number(seconds)||0)/60);return m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'}
+function drawHomeSportBars(days){
+ const svg=$('homeSportBars');if(!svg)return;
+ const W=300,H=88,T=6,B=18,PH=H-T-B,el=chartSvg(svg,W,H),cell=W/7,bw=cell*.5;
+ const vals=days.map(d=>sportFor([d]).reduce((n,a)=>n+(Number(a.calories)||0),0)),max=Math.max(...vals,1);
+ days.forEach((d,i)=>{const cx=cell*i+cell/2,v=vals[i],bh=Math.max(4,v/max*PH);el('rect',{class:'sp-bar'+(v>0?'':' none'),x:cx-bw/2,y:T+PH-bh,width:bw,height:bh,rx:5});el('text',{class:'lbl'+(d===todayKey?' today':''),x:cx,y:H-4,'text-anchor':'middle'},WEEKDAYS[parse(d).getDay()])});
+}
 function renderHomeSport(days=weekDaysForOffset(0)){
  const items=sportFor(days),cal=items.reduce((n,a)=>n+(Number(a.calories)||0),0),seconds=items.reduce((n,a)=>n+(Number(a.duration)||0),0);
  const weekLabel=$('homeSportWeek');if(weekLabel)weekLabel.textContent=dateRangeLabel(days);$('homeSportCount').textContent=String(items.length);$('homeSportCalories').textContent=fmt(cal);$('homeSportDuration').textContent=formatSportDuration(seconds);
  const goal=Number(state.sportWeekGoal)||0,visible=state.sportWeekGoalEnabled===true&&goal>0;$('homeSportGoal').classList.toggle('hidden',!visible);
- if(visible){$('homeSportGoalLabel').textContent=fmt(cal)+' / '+fmt(goal)+' kcal';$('homeSportGoalFill').style.width=Math.min(100,cal/goal*100)+'%';$('homeSportGoalStatus').textContent=cal>=goal?'Wochenziel erreicht':'Noch '+fmt(goal-cal)+' kcal bis zum Wochenziel'}
+ if(visible){$('homeSportGoalLabel').textContent=fmt(cal)+' / '+fmt(goal)+' kcal';$('homeSportGoalFill').style.width=Math.min(100,cal/goal*100)+'%';$('homeSportGoalStatus').textContent=cal>=goal?'Wochenziel erreicht 🎉':'Wochenziel · '+Math.round(cal/goal*100)+' %'}
+ drawHomeSportBars(days);
  if(visible&&cal>=goal&&state.sportGoalCelebrated!==days[0]){state.sportGoalCelebrated=days[0];save();confetti()}
  renderBento();
 }
@@ -818,16 +846,15 @@ function renderSportList(items){
   const sub=sportActivitySubName(a,p.key);if(!g.subs.has(sub))g.subs.set(sub,{label:sub,km:0,seconds:0,calories:0,count:0});add(g.subs.get(sub),a);
  });
  const key=sportView.sort,ordered=[...groups.values()].sort((a,b)=>b[key]-a[key]),max=Math.max(...ordered.map(g=>g[key]),1);
- const main={seconds:g=>formatSportDuration(g.seconds),calories:g=>fmt(g.calories)+' kcal',count:g=>g.count+(g.count===1?' Einheit':' Einheiten'),km:g=>fmtKm(g.km)+' km'};
- const second={seconds:g=>fmt(g.calories)+' kcal',calories:g=>formatSportDuration(g.seconds),count:g=>formatSportDuration(g.seconds),km:g=>formatSportDuration(g.seconds)};
+ const main={seconds:g=>formatSportDuration(g.seconds),calories:g=>fmt(g.calories)+' kcal',count:g=>g.count+(g.count===1?' Einheit':' Einheiten'),km:g=>g.km>0?fmtKm(g.km)+' km':'–'};
  ordered.forEach(g=>{
   const row=sportEl('div','sy-row'),btn=sportEl('button','sy-main');btn.type='button';btn.setAttribute('aria-expanded','false');
-  const info=sportEl('span','sy-info');info.append(sportEl('span','sy-name',g.label),sportEl('span','sy-sub',g.count+(g.count===1?' Einheit':' Einheiten')+(g.km>0?' · '+fmtKm(g.km)+' km':'')));
-  const val=sportEl('span','sy-val');val.append(sportEl('b','',main[key](g)),sportEl('em','',second[key](g)));
+  const info=sportEl('span','sy-info');info.append(sportEl('span','sy-name',g.label));
+  const val=sportEl('span','sy-val');val.append(sportEl('b','',main[key](g)));
   btn.append(sportEl('span','sy-icon',g.icon),info,val);
   const bar=sportEl('div','sy-bar'),fill=document.createElement('i');bar.append(fill);requestAnimationFrame(()=>{fill.style.width=Math.max(4,g[key]/max*100)+'%'});
   const subs=sportEl('div','sy-subs');subs.hidden=true;
-  [...g.subs.values()].sort((a,b)=>b.seconds-a.seconds).forEach(s=>{const r=sportEl('div','sy-subrow');r.append(sportEl('span','',s.label),sportEl('span','',s.count+'× · '+formatSportDuration(s.seconds)+' · '+fmt(s.calories)+' kcal'));subs.append(r)});
+  [...g.subs.values()].sort((a,b)=>b[key]-a[key]).forEach(s=>{const r=sportEl('div','sy-subrow');r.append(sportEl('span','',s.label),sportEl('span','',main[key](s)));subs.append(r)});
   btn.addEventListener('click',()=>{const open=btn.getAttribute('aria-expanded')==='true';btn.setAttribute('aria-expanded',String(!open));subs.hidden=open});
   row.append(btn,bar,subs);list.append(row);
  });
