@@ -1,6 +1,6 @@
 ﻿{
-  "name": "Kalorientagebuch",
-  "short_name": "Kalorien",
+  "name": "Fitness",
+  "short_name": "Fitness",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f2f4f7",

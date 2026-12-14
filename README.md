@@ -1,4 +1,4 @@
-# Kalorien-App V25
+# Fitness-App
 
 Kalorienzähler für iPhone über GitHub Pages.
 
