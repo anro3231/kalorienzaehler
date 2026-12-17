@@ -1085,7 +1085,7 @@ function renderBodyAnalysis(){
  $('bmiCategory').textContent=category;$('bmiExplanation').textContent=note;
  $('bodyMetricDateLabel').textContent=date?'Letzte Garmin-Messung · '+parse(date).toLocaleDateString('de-DE'):'Noch keine Körperwerte von Garmin';
  const previousDate=dates.filter(d=>d<date).at(-1),previous=previousDate?metrics[previousDate]:{};
- const defs=[['Körperfett','bodyFat','%'],['Muskelmasse','muscleMass','kg'],['Wasser','water','%'],['Viszeralfett','visceralFat',''],['Knochenmasse','boneMass','kg'],['Grundumsatz','bmr','kcal']];
+ const defs=[['Körperfett','bodyFat','%'],['Muskelmasse','muscleMass','kg'],['Wasser','water','%'],['Viszeralfett','visceralFat',''],['Knochenmasse','boneMass','kg'],['Stoffwechselalter','metabolicAge','Jahre'],['Körperbauwert','physiqueRating','']];
  $('bodyMetricTiles').replaceChildren();defs.forEach(([label,key,unit])=>{const value=m[key],prior=previous[key],tile=document.createElement('div');tile.className='body-analysis-tile';const name=document.createElement('span');name.textContent=label;const val=document.createElement('strong');val.textContent=value===undefined||value===null?'–':bodyMetricValue(value,unit==='kcal'||unit===''?0:1)+(unit?' '+unit:'');tile.append(name,val);if(value!==undefined&&prior!==undefined){const delta=document.createElement('small');const diff=Number(value)-Number(prior);delta.textContent=(diff>0?'+':diff<0?'−':'±')+bodyMetricValue(Math.abs(diff),unit==='kcal'||unit===''?0:1)+(unit?' '+unit:'')+' seit '+parse(previousDate).toLocaleDateString('de-DE');tile.append(delta)}$('bodyMetricTiles').append(tile)});
 }
 function drawWeight(){renderBodyAnalysis();renderWeightForecast();
