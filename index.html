@@ -369,6 +369,19 @@ body.simple-mode #more>.card:not(#simpleModeCard):not(#calorieGoalCard):not(#the
 body.simple-mode #showBurnChart,body.simple-mode #burnPanel{display:none!important}
 @media(max-width:350px){.hero-body{flex-direction:column}.sport-metric strong{font-size:15px}.avg-value{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* BMI und Körperanalyse */
+.body-analysis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.body-analysis-tile{padding:12px;border-radius:15px;background:var(--soft);min-width:0}
+.body-analysis-tile span{display:block;color:var(--muted);font-size:11.5px;font-weight:600}
+.body-analysis-tile strong{display:block;font-size:20px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.body-analysis-tile small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
+.body-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.body-form-field{display:grid;gap:5px;min-width:0}
+.body-form-field label{font-size:12px;color:var(--muted);font-weight:600}
+.body-form-field input{width:100%;text-align:left}
+.body-form-field.full{grid-column:1/-1}
+.body-analysis-note{padding:10px 12px;border-radius:13px;background:var(--soft);font-size:12px;color:var(--muted);margin-top:10px}
 </style></head><body><main>
 <header class="app-header"><div><p class="eyebrow" id="headerDate"></p><h1 id="pageTitle">Heute</h1></div><div class="header-actions"><button type="button" class="icon-btn settings-trigger" id="settingsTrigger" aria-label="Einstellungen öffnen" title="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3.1 1.3v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3.1-1.3l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-1.3-3.1h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 1.3-3.1l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3.1-1.3v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3.1 1.3l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 1.3 3.1h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-1.3 3.1Z" transform="translate(0 1) scale(.92)"/></svg></button><span id="headerGarminSpinner" class="header-garmin-spinner hidden" role="status" aria-label="Garmin-Daten werden geladen"></span></div></header>
 
@@ -456,6 +469,21 @@ body.simple-mode #showBurnChart,body.simple-mode #burnPanel{display:none!importa
 <section id="weight" class="hidden">
 <div class="card"><div class="card-head"><h2>Aktuell</h2><div class="card-actions"><span class="subtle" id="weightCount">Messungen</span><button type="button" class="icon-btn home-sync-icon" id="weightSyncIcon" aria-label="Gewichtsdaten von Garmin aktualisieren">↻</button></div></div>
 <div class="big-number"><span id="currentWeight">–</span> <small>kg</small></div><div class="progress"><div class="fill" id="weightProgress"></div></div><div class="kv"><span>Zielgewicht</span><strong id="weightGoalLabel">Noch nicht festgelegt</strong></div></div>
+
+<div class="card" id="bmiAnalysisCard"><div class="card-head"><h2>BMI-Auswertung</h2><span class="subtle" id="bmiDateLabel">–</span></div>
+<div class="big-number"><span id="bmiValue">–</span> <small>BMI</small></div><div class="kv" style="margin-top:8px"><span id="bmiCategory">Körpergröße hinterlegen</span><strong id="bmiWeightLabel">–</strong></div>
+<div class="body-analysis-note" id="bmiExplanation">Der BMI ist ein grober Orientierungswert und berücksichtigt z. B. Muskelmasse nicht.</div>
+<div class="body-form-grid"><div class="body-form-field full"><label for="heightCmInput">Körpergröße (cm)</label><input id="heightCmInput" type="number" min="100" max="250" step="0.5" inputmode="decimal" placeholder="z. B. 175"></div></div><button type="button" class="primary" id="saveHeight">Körpergröße speichern</button></div>
+<div class="card" id="bodyCompositionCard"><div class="card-head"><h2>Körperanalyse</h2><span class="subtle" id="bodyMetricDateLabel">Noch keine Werte</span></div><div class="body-analysis-grid" id="bodyMetricTiles"><div class="measurement-empty">Trage unten deine Messwerte ein.</div></div>
+<div class="measurement-heading"><h2>Messwerte eintragen</h2></div><div class="body-form-grid">
+<div class="body-form-field full"><label for="bodyMetricDate">Messdatum</label><input id="bodyMetricDate" type="date"></div>
+<div class="body-form-field"><label for="bodyFatInput">Körperfett (%)</label><input id="bodyFatInput" type="number" min="0" max="75" step="0.1" inputmode="decimal" placeholder="–"></div>
+<div class="body-form-field"><label for="muscleMassInput">Muskelmasse (kg)</label><input id="muscleMassInput" type="number" min="0" max="300" step="0.1" inputmode="decimal" placeholder="–"></div>
+<div class="body-form-field"><label for="waterInput">Wasser (%)</label><input id="waterInput" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="–"></div>
+<div class="body-form-field"><label for="visceralFatInput">Viszeralfett</label><input id="visceralFatInput" type="number" min="0" max="100" step="1" inputmode="decimal" placeholder="–"></div>
+<div class="body-form-field"><label for="boneMassInput">Knochenmasse (kg)</label><input id="boneMassInput" type="number" min="0" max="30" step="0.1" inputmode="decimal" placeholder="–"></div>
+<div class="body-form-field"><label for="bmrInput">Grundumsatz (kcal)</label><input id="bmrInput" type="number" min="0" max="10000" step="1" inputmode="numeric" placeholder="–"></div>
+</div><button type="button" class="primary" id="saveBodyMetrics">Körperwerte speichern</button><p class="body-analysis-note">Die Körperwerte werden manuell pro Datum gespeichert. Garmin liefert in dieser App derzeit nur Gewichtsmessungen; fehlende Werte werden nicht geschätzt.</p></div>
 <div class="card weight-history-card"><div class="card-head"><h2>Verlauf</h2><span class="subtle" id="weightDateRange">Noch keine Messungen</span></div>
 <div class="seg in-card weight-periods" role="group" aria-label="Zeitraum auswählen"><button type="button" data-weight-period="days" class="active" aria-pressed="true">30 Tage</button><button type="button" data-weight-period="weeks" aria-pressed="false">12 Wo.</button><button type="button" data-weight-period="months" aria-pressed="false">6 Mon.</button><button type="button" data-weight-period="years" aria-pressed="false">Gesamt</button></div>
 <div class="wx-read"><div><div class="wx-label" id="weightReadLabel">Letzte Messung</div><div class="wx-value"><span id="weightAverage">–</span> <small>kg</small></div></div><span class="chip neutral" id="weightDelta" title="Veränderung seit Beginn des Zeitraums">–</span></div>
@@ -1050,7 +1078,27 @@ function renderWeightForecast(){
   +'<p class="subtle" style="margin-top:12px">Schätzung, keine Garantie: Trend der letzten 28 Tage bzw. Kalorienbilanz der letzten 14 Tage (7.700 kcal ≈ 1 kg).</p>';
  drawForecastChart($('forecastChart'),f,nowW,chartDays);
 }
-function drawWeight(){renderWeightForecast();
+
+function bodyMetricValue(v,digits=1){return Number(v).toLocaleString('de-DE',{minimumFractionDigits:digits,maximumFractionDigits:digits})}
+function renderBodyAnalysis(){
+ const height=Number(state.heightCm),entries=Object.entries(state.weights||{}).filter(([d,v])=>/^\\d{4}-\\d{2}-\\d{2}$/.test(d)&&Number(v)>0).sort((a,b)=>a[0].localeCompare(b[0]));
+ const latest=entries.at(-1),bmi=height>0&&latest?Number(latest[1])/Math.pow(height/100,2):null;
+ $('heightCmInput').value=height>0?height:'';
+ $('bmiValue').textContent=bmi?bodyMetricValue(bmi,1):'–';$('bmiDateLabel').textContent=latest?parse(latest[0]).toLocaleDateString('de-DE'):'Noch kein Gewicht';$('bmiWeightLabel').textContent=latest?bodyMetricValue(latest[1])+' kg':'–';
+ let category='Körpergröße hinterlegen',note='Der BMI ist ein grober Orientierungswert und berücksichtigt z. B. Muskelmasse nicht.';
+ if(bmi!==null){category=bmi<18.5?'Untergewicht':bmi<25?'Normalgewicht':bmi<30?'Übergewicht':bmi<35?'Adipositas Grad I':bmi<40?'Adipositas Grad II':'Adipositas Grad III';note='Orientierung für Erwachsene. Für Kinder/Jugendliche, Schwangerschaft und sehr muskulöse Personen gelten andere Maßstäbe.'}
+ $('bmiCategory').textContent=category;$('bmiExplanation').textContent=note;
+ const metrics=state.bodyMetrics&&typeof state.bodyMetrics==='object'?state.bodyMetrics:{};const dates=Object.keys(metrics).filter(d=>/^\\d{4}-\\d{2}-\\d{2}$/.test(d)).sort();const date=dates.at(-1),m=date?metrics[date]:{};
+ $('bodyMetricDateLabel').textContent=date?'Letzte Messung · '+parse(date).toLocaleDateString('de-DE'):'Noch keine Werte';
+ const defs=[['Körperfett',m.bodyFat,'%'],['Muskelmasse',m.muscleMass,'kg'],['Wasser',m.water,'%'],['Viszeralfett',m.visceralFat,''],['Knochenmasse',m.boneMass,'kg'],['Grundumsatz',m.bmr,'kcal']];
+ $('bodyMetricTiles').replaceChildren();defs.forEach(([label,value,unit])=>{const tile=document.createElement('div');tile.className='body-analysis-tile';const name=document.createElement('span');name.textContent=label;const val=document.createElement('strong');val.textContent=value===undefined||value===null||value===''?'–':bodyMetricValue(value,unit==='kcal'||unit===''?0:1)+(unit?' '+unit:'');tile.append(name,val);$('bodyMetricTiles').append(tile)});
+ $('bodyMetricDate').value=date||iso(new Date());
+}
+function loadBodyMetricForm(date){const m=state.bodyMetrics?.[date]||{};[['bodyFatInput','bodyFat'],['muscleMassInput','muscleMass'],['waterInput','water'],['visceralFatInput','visceralFat'],['boneMassInput','boneMass'],['bmrInput','bmr']].forEach(([id,key])=>$(id).value=m[key]??'')}
+$('bodyMetricDate').addEventListener('change',()=>loadBodyMetricForm($('bodyMetricDate').value));
+$('saveHeight').addEventListener('click',()=>{const v=Number(String($('heightCmInput').value).replace(',','.'));if(!Number.isFinite(v)||v<100||v>250){alert('Bitte eine Körpergröße zwischen 100 und 250 cm eingeben.');return}state.heightCm=v;save();renderBodyAnalysis()});
+$('saveBodyMetrics').addEventListener('click',()=>{const date=$('bodyMetricDate').value;if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)){alert('Bitte ein gültiges Messdatum auswählen.');return}const fields=[['bodyFatInput','bodyFat',0,75],['muscleMassInput','muscleMass',0,300],['waterInput','water',0,100],['visceralFatInput','visceralFat',0,100],['boneMassInput','boneMass',0,30],['bmrInput','bmr',0,10000]],m={};for(const [id,key,min,max] of fields){const raw=$(id).value.trim();if(raw==='')continue;const v=Number(raw.replace(',','.'));if(!Number.isFinite(v)||v<min||v>max){alert('Bitte prüfe den Wert für '+$(id).previousElementSibling.textContent+'.');return}m[key]=v}if(!Object.keys(m).length){alert('Bitte mindestens einen Körperwert eintragen.');return}state.bodyMetrics=state.bodyMetrics||{};state.bodyMetrics[date]=m;save();renderBodyAnalysis();$('bodyMetricDate').value=date;loadBodyMetricForm(date);alert('Körperwerte gespeichert.')});
+\nfunction drawWeight(){renderBodyAnalysis();renderWeightForecast();
  const entries=Object.entries(state.weights||{}).filter(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Number(v))&&Number(v)>0).sort((a,b)=>a[0].localeCompare(b[0]));
  const latest=entries.at(-1),first=entries[0],goal=Number(state.weightGoal)||0;
  $('measurementCount').textContent=entries.length+' gespeichert';
