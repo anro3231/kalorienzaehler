@@ -1090,9 +1090,10 @@ function renderBodyAnalysis(){
  $('bmiCategory').textContent=category;$('bmiExplanation').textContent=note;
  const metrics=state.bodyMetrics&&typeof state.bodyMetrics==='object'?state.bodyMetrics:{};const dates=Object.keys(metrics).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();const date=dates.at(-1),m=date?metrics[date]:{};
  $('bodyMetricDateLabel').textContent=date?'Letzte Messung · '+parse(date).toLocaleDateString('de-DE'):'Noch keine Werte';
- const defs=[['Körperfett',m.bodyFat,'%'],['Muskelmasse',m.muscleMass,'kg'],['Wasser',m.water,'%'],['Viszeralfett',m.visceralFat,''],['Knochenmasse',m.boneMass,'kg'],['Grundumsatz',m.bmr,'kcal']];
- $('bodyMetricTiles').replaceChildren();defs.forEach(([label,value,unit])=>{const tile=document.createElement('div');tile.className='body-analysis-tile';const name=document.createElement('span');name.textContent=label;const val=document.createElement('strong');val.textContent=value===undefined||value===null||value===''?'–':bodyMetricValue(value,unit==='kcal'||unit===''?0:1)+(unit?' '+unit:'');tile.append(name,val);$('bodyMetricTiles').append(tile)});
- $('bodyMetricDate').value=date||iso(new Date());
+ const previousDate=dates.filter(d=>d<date).at(-1),previous=previousDate?metrics[previousDate]:{};
+ const defs=[['Körperfett','bodyFat','%'],['Muskelmasse','muscleMass','kg'],['Wasser','water','%'],['Viszeralfett','visceralFat',''],['Knochenmasse','boneMass','kg'],['Grundumsatz','bmr','kcal']];
+ $('bodyMetricTiles').replaceChildren();defs.forEach(([label,key,unit])=>{const value=m[key],prior=previous[key],tile=document.createElement('div');tile.className='body-analysis-tile';const name=document.createElement('span');name.textContent=label;const val=document.createElement('strong');val.textContent=value===undefined||value===null||value===''?'–':bodyMetricValue(value,unit==='kcal'||unit===''?0:1)+(unit?' '+unit:'');tile.append(name,val);if(value!==undefined&&prior!==undefined){const delta=document.createElement('small');const diff=Number(value)-Number(prior);delta.textContent=(diff>0?'+':diff<0?'−':'±')+bodyMetricValue(Math.abs(diff),unit==='kcal'||unit===''?0:1)+(unit?' '+unit:'')+' seit '+parse(previousDate).toLocaleDateString('de-DE');tile.append(delta)}$('bodyMetricTiles').append(tile)});
+ $('bodyMetricDate').value=date||iso(new Date());loadBodyMetricForm($('bodyMetricDate').value);
 }
 function loadBodyMetricForm(date){const m=state.bodyMetrics?.[date]||{};[['bodyFatInput','bodyFat'],['muscleMassInput','muscleMass'],['waterInput','water'],['visceralFatInput','visceralFat'],['boneMassInput','boneMass'],['bmrInput','bmr']].forEach(([id,key])=>$(id).value=m[key]??'')}
 $('bodyMetricDate').addEventListener('change',()=>loadBodyMetricForm($('bodyMetricDate').value));
