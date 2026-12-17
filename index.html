@@ -1081,14 +1081,14 @@ function renderWeightForecast(){
 
 function bodyMetricValue(v,digits=1){return Number(v).toLocaleString('de-DE',{minimumFractionDigits:digits,maximumFractionDigits:digits})}
 function renderBodyAnalysis(){
- const height=Number(state.heightCm),entries=Object.entries(state.weights||{}).filter(([d,v])=>/^\\d{4}-\\d{2}-\\d{2}$/.test(d)&&Number(v)>0).sort((a,b)=>a[0].localeCompare(b[0]));
+ const height=Number(state.heightCm),entries=Object.entries(state.weights||{}).filter(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number(v)>0).sort((a,b)=>a[0].localeCompare(b[0]));
  const latest=entries.at(-1),bmi=height>0&&latest?Number(latest[1])/Math.pow(height/100,2):null;
  $('heightCmInput').value=height>0?height:'';
  $('bmiValue').textContent=bmi?bodyMetricValue(bmi,1):'–';$('bmiDateLabel').textContent=latest?parse(latest[0]).toLocaleDateString('de-DE'):'Noch kein Gewicht';$('bmiWeightLabel').textContent=latest?bodyMetricValue(latest[1])+' kg':'–';
  let category='Körpergröße hinterlegen',note='Der BMI ist ein grober Orientierungswert und berücksichtigt z. B. Muskelmasse nicht.';
  if(bmi!==null){category=bmi<18.5?'Untergewicht':bmi<25?'Normalgewicht':bmi<30?'Übergewicht':bmi<35?'Adipositas Grad I':bmi<40?'Adipositas Grad II':'Adipositas Grad III';note='Orientierung für Erwachsene. Für Kinder/Jugendliche, Schwangerschaft und sehr muskulöse Personen gelten andere Maßstäbe.'}
  $('bmiCategory').textContent=category;$('bmiExplanation').textContent=note;
- const metrics=state.bodyMetrics&&typeof state.bodyMetrics==='object'?state.bodyMetrics:{};const dates=Object.keys(metrics).filter(d=>/^\\d{4}-\\d{2}-\\d{2}$/.test(d)).sort();const date=dates.at(-1),m=date?metrics[date]:{};
+ const metrics=state.bodyMetrics&&typeof state.bodyMetrics==='object'?state.bodyMetrics:{};const dates=Object.keys(metrics).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();const date=dates.at(-1),m=date?metrics[date]:{};
  $('bodyMetricDateLabel').textContent=date?'Letzte Messung · '+parse(date).toLocaleDateString('de-DE'):'Noch keine Werte';
  const defs=[['Körperfett',m.bodyFat,'%'],['Muskelmasse',m.muscleMass,'kg'],['Wasser',m.water,'%'],['Viszeralfett',m.visceralFat,''],['Knochenmasse',m.boneMass,'kg'],['Grundumsatz',m.bmr,'kcal']];
  $('bodyMetricTiles').replaceChildren();defs.forEach(([label,value,unit])=>{const tile=document.createElement('div');tile.className='body-analysis-tile';const name=document.createElement('span');name.textContent=label;const val=document.createElement('strong');val.textContent=value===undefined||value===null||value===''?'–':bodyMetricValue(value,unit==='kcal'||unit===''?0:1)+(unit?' '+unit:'');tile.append(name,val);$('bodyMetricTiles').append(tile)});
@@ -1097,8 +1097,9 @@ function renderBodyAnalysis(){
 function loadBodyMetricForm(date){const m=state.bodyMetrics?.[date]||{};[['bodyFatInput','bodyFat'],['muscleMassInput','muscleMass'],['waterInput','water'],['visceralFatInput','visceralFat'],['boneMassInput','boneMass'],['bmrInput','bmr']].forEach(([id,key])=>$(id).value=m[key]??'')}
 $('bodyMetricDate').addEventListener('change',()=>loadBodyMetricForm($('bodyMetricDate').value));
 $('saveHeight').addEventListener('click',()=>{const v=Number(String($('heightCmInput').value).replace(',','.'));if(!Number.isFinite(v)||v<100||v>250){alert('Bitte eine Körpergröße zwischen 100 und 250 cm eingeben.');return}state.heightCm=v;save();renderBodyAnalysis()});
-$('saveBodyMetrics').addEventListener('click',()=>{const date=$('bodyMetricDate').value;if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)){alert('Bitte ein gültiges Messdatum auswählen.');return}const fields=[['bodyFatInput','bodyFat',0,75],['muscleMassInput','muscleMass',0,300],['waterInput','water',0,100],['visceralFatInput','visceralFat',0,100],['boneMassInput','boneMass',0,30],['bmrInput','bmr',0,10000]],m={};for(const [id,key,min,max] of fields){const raw=$(id).value.trim();if(raw==='')continue;const v=Number(raw.replace(',','.'));if(!Number.isFinite(v)||v<min||v>max){alert('Bitte prüfe den Wert für '+$(id).previousElementSibling.textContent+'.');return}m[key]=v}if(!Object.keys(m).length){alert('Bitte mindestens einen Körperwert eintragen.');return}state.bodyMetrics=state.bodyMetrics||{};state.bodyMetrics[date]=m;save();renderBodyAnalysis();$('bodyMetricDate').value=date;loadBodyMetricForm(date);alert('Körperwerte gespeichert.')});
-\nfunction drawWeight(){renderBodyAnalysis();renderWeightForecast();
+$('saveBodyMetrics').addEventListener('click',()=>{const date=$('bodyMetricDate').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('Bitte ein gültiges Messdatum auswählen.');return}const fields=[['bodyFatInput','bodyFat',0,75],['muscleMassInput','muscleMass',0,300],['waterInput','water',0,100],['visceralFatInput','visceralFat',0,100],['boneMassInput','boneMass',0,30],['bmrInput','bmr',0,10000]],m={};for(const [id,key,min,max] of fields){const raw=$(id).value.trim();if(raw==='')continue;const v=Number(raw.replace(',','.'));if(!Number.isFinite(v)||v<min||v>max){alert('Bitte prüfe den Wert für '+$(id).previousElementSibling.textContent+'.');return}m[key]=v}if(!Object.keys(m).length){alert('Bitte mindestens einen Körperwert eintragen.');return}state.bodyMetrics=state.bodyMetrics||{};state.bodyMetrics[date]=m;save();renderBodyAnalysis();$('bodyMetricDate').value=date;loadBodyMetricForm(date);alert('Körperwerte gespeichert.')});
+
+function drawWeight(){renderBodyAnalysis();renderWeightForecast();
  const entries=Object.entries(state.weights||{}).filter(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Number(v))&&Number(v)>0).sort((a,b)=>a[0].localeCompare(b[0]));
  const latest=entries.at(-1),first=entries[0],goal=Number(state.weightGoal)||0;
  $('measurementCount').textContent=entries.length+' gespeichert';
