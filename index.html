@@ -470,10 +470,6 @@ body.simple-mode #showBurnChart,body.simple-mode #burnPanel{display:none!importa
 <div class="card"><div class="card-head"><h2>Aktuell</h2><div class="card-actions"><span class="subtle" id="weightCount">Messungen</span><button type="button" class="icon-btn home-sync-icon" id="weightSyncIcon" aria-label="Gewichtsdaten von Garmin aktualisieren">↻</button></div></div>
 <div class="big-number"><span id="currentWeight">–</span> <small>kg</small></div><div class="progress"><div class="fill" id="weightProgress"></div></div><div class="kv"><span>Zielgewicht</span><strong id="weightGoalLabel">Noch nicht festgelegt</strong></div></div>
 
-<div class="card" id="bmiAnalysisCard"><div class="card-head"><h2>BMI-Auswertung</h2><span class="subtle" id="bmiDateLabel">–</span></div>
-<div class="big-number"><span id="bmiValue">–</span> <small>BMI</small></div><div class="kv" style="margin-top:8px"><span id="bmiCategory">Körpergröße hinterlegen</span><strong id="bmiWeightLabel">–</strong></div>
-<div class="body-analysis-note" id="bmiExplanation">Der BMI ist ein grober Orientierungswert und berücksichtigt z. B. Muskelmasse nicht.</div>
-</div>
 <div class="card weight-history-card"><div class="card-head"><h2>Verlauf</h2><span class="subtle" id="weightDateRange">Noch keine Messungen</span></div>
 <div class="seg in-card weight-periods" role="group" aria-label="Zeitraum auswählen"><button type="button" data-weight-period="days" class="active" aria-pressed="true">30 Tage</button><button type="button" data-weight-period="weeks" aria-pressed="false">12 Wo.</button><button type="button" data-weight-period="months" aria-pressed="false">6 Mon.</button><button type="button" data-weight-period="years" aria-pressed="false">Gesamt</button></div>
 <div class="wx-read"><div><div class="wx-label" id="weightReadLabel">Letzte Messung</div><div class="wx-value"><span id="weightAverage">–</span> <small>kg</small></div></div><span class="chip neutral" id="weightDelta" title="Veränderung seit Beginn des Zeitraums">–</span></div>
@@ -1071,20 +1067,7 @@ function renderWeightForecast(){
  drawForecastChart($('forecastChart'),f,nowW,chartDays);
 }
 
-function bodyMetricValue(v,digits=1){return Number(v).toLocaleString('de-DE',{minimumFractionDigits:digits,maximumFractionDigits:digits})}
-function renderBodyAnalysis(){
- const entries=Object.entries(state.weights||{}).filter(([d,v])=>/^\\d{4}-\\d{2}-\\d{2}$/.test(d)&&Number(v)>0).sort((a,b)=>a[0].localeCompare(b[0]));
- const latest=entries.at(-1),metrics=state.bodyMetrics&&typeof state.bodyMetrics==='object'?state.bodyMetrics:{};
- const dates=Object.keys(metrics).filter(d=>/^\\d{4}-\\d{2}-\\d{2}$/.test(d)).sort(),date=dates.at(-1),m=date?metrics[date]:{};
- const bmi=Number(m.bmi)>0?Number(m.bmi):null;
- $('bmiValue').textContent=bmi?bodyMetricValue(bmi,1):'–';
- $('bmiDateLabel').textContent=date?parse(date).toLocaleDateString('de-DE'):(latest?parse(latest[0]).toLocaleDateString('de-DE'):'Noch keine Garmin-Messung');
- $('bmiWeightLabel').textContent=latest?bodyMetricValue(latest[1])+' kg':'–';
- let category='Noch kein BMI von Garmin verfügbar',note='Der BMI wird direkt aus den von Garmin übermittelten Waagenmesswerten übernommen.';
- if(bmi!==null){category=bmi<18.5?'Untergewicht':bmi<25?'Normalgewicht':bmi<30?'Übergewicht':bmi<35?'Adipositas Grad I':bmi<40?'Adipositas Grad II':'Adipositas Grad III';note='Orientierung für Erwachsene. Für Kinder/Jugendliche, Schwangerschaft und sehr muskulöse Personen gelten andere Maßstäbe.'}
- $('bmiCategory').textContent=category;$('bmiExplanation').textContent=note;
-}
-function drawWeight(){renderBodyAnalysis();renderWeightForecast();
+function drawWeight(){renderWeightForecast();
  const entries=Object.entries(state.weights||{}).filter(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Number(v))&&Number(v)>0).sort((a,b)=>a[0].localeCompare(b[0]));
  const latest=entries.at(-1),first=entries[0],goal=Number(state.weightGoal)||0;
  $('measurementCount').textContent=entries.length+' gespeichert';
