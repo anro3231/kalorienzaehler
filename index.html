@@ -474,7 +474,7 @@ body.simple-mode #showBurnChart,body.simple-mode #burnPanel{display:none!importa
 <div class="big-number"><span id="bmiValue">–</span> <small>BMI</small></div><div class="kv" style="margin-top:8px"><span id="bmiCategory">Körpergröße hinterlegen</span><strong id="bmiWeightLabel">–</strong></div>
 <div class="body-analysis-note" id="bmiExplanation">Der BMI ist ein grober Orientierungswert und berücksichtigt z. B. Muskelmasse nicht.</div>
 </div>
-<div class="card" id="bodyCompositionCard"><div class="card-head"><h2>Körperanalyse</h2><span class="subtle" id="bodyMetricDateLabel">Warte auf Garmin-Daten</span></div><div class="body-analysis-grid" id="bodyMetricTiles"><div class="measurement-empty">Körperwerte werden mit Garmin Connect synchronisiert.</div></div><p class="body-analysis-note" id="bodyAnalysisSource">Es werden ausschließlich Werte angezeigt, die Garmin für deine Waage bzw. dein Gerät bereitstellt.</p></div>
+<div class="card" id="bodyCompositionCard"><div class="card-head"><h2>Körperanalyse</h2><div class="card-actions"><span class="subtle" id="bodyMetricDateLabel">Warte auf Garmin-Daten</span><button type="button" class="icon-btn home-sync-icon" id="bodyMetricSync" aria-label="BMI und Körperwerte von Garmin aktualisieren" title="BMI und Körperwerte von Garmin aktualisieren">↻</button></div></div><div class="subtle" id="bodyMetricSyncStatus" aria-live="polite"></div><div class="body-analysis-grid" id="bodyMetricTiles"><div class="measurement-empty">Körperwerte werden mit Garmin Connect synchronisiert.</div></div><p class="body-analysis-note" id="bodyAnalysisSource">Es werden ausschließlich Werte angezeigt, die Garmin für deine Waage bzw. dein Gerät bereitstellt.</p></div>
 <div class="card weight-history-card"><div class="card-head"><h2>Verlauf</h2><span class="subtle" id="weightDateRange">Noch keine Messungen</span></div>
 <div class="seg in-card weight-periods" role="group" aria-label="Zeitraum auswählen"><button type="button" data-weight-period="days" class="active" aria-pressed="true">30 Tage</button><button type="button" data-weight-period="weeks" aria-pressed="false">12 Wo.</button><button type="button" data-weight-period="months" aria-pressed="false">6 Mon.</button><button type="button" data-weight-period="years" aria-pressed="false">Gesamt</button></div>
 <div class="wx-read"><div><div class="wx-label" id="weightReadLabel">Letzte Messung</div><div class="wx-value"><span id="weightAverage">–</span> <small>kg</small></div></div><span class="chip neutral" id="weightDelta" title="Veränderung seit Beginn des Zeitraums">–</span></div>
@@ -531,7 +531,7 @@ async function garminRequest(mode,startDate,endDate){
  try{session=await getGarminSession()}catch(error){alert(error.message);return null}
  if(!session)return null;
  garminSyncInProgress=true;
- const activeSyncButtons=mode==='weight'?['homeWeightSync','weightSyncIcon']:mode==='activities'?['homeSportSync','sportWeekSync','sportYearSync']:mode==='daily'?['burnWeekSync']:[];
+ const activeSyncButtons=mode==='weight'?['homeWeightSync','weightSyncIcon','bodyMetricSync']:mode==='activities'?['homeSportSync','sportWeekSync','sportYearSync']:mode==='daily'?['burnWeekSync']:[];
  activeSyncButtons.forEach(id=>{const b=$(id);if(b){b.disabled=true;b.classList.add('is-loading');b.setAttribute('aria-busy','true')}});
  const status=$('garminStatus');if(status)status.textContent='Garmin-Daten werden geladen …';
  document.querySelectorAll('#headerGarminSpinner').forEach(x=>x.classList.remove('hidden'));
@@ -547,11 +547,12 @@ async function garminRequest(mode,startDate,endDate){
   if(!$('sport').classList.contains('hidden')){initSportYear();renderSportActivities(weekDaysForOffset(sportWeekOffset));}
   const diag=data.diagnostics;const diagText=diag?' · Garmin-Antwort: '+diag.responseType+', Keys: '+(diag.responseKeys||[]).join(',')+', Datensätze: '+diag.topLevelRecordCount+', Messwerte: '+diag.normalizedRecordCount+', Körperwerte: '+diag.bodyMetricCount+', erkannte Felder: '+(diag.metricFieldsFound||[]).join(','):' · keine Diagnose';const msg='Garmin synchronisiert: '+(data.daily?.length||0)+' Tage, '+(data.weights?.length||0)+' Gewichtsmessungen, '+(data.bodyMetrics?.length||0)+' Körperwert-Datensätze, '+(data.activities?.length||0)+' Sporteinheiten.'+diagText;
   if(status)status.textContent=msg;
+  if($('bodyMetricSyncStatus'))$('bodyMetricSyncStatus').textContent=msg;
   if($('garminWeightStatus'))$('garminWeightStatus').textContent='';
   if($('sportStatus'))$('sportStatus').textContent='';
   if($('garminWeekSyncStatus'))$('garminWeekSyncStatus').textContent='';
   return data;
- }catch(error){if(status)status.textContent=error.message;if($('garminWeightStatus'))$('garminWeightStatus').textContent=error.message;if($('sportStatus'))$('sportStatus').textContent=error.message;alert(error.message);return null}
+ }catch(error){if(status)status.textContent=error.message;if($('bodyMetricSyncStatus'))$('bodyMetricSyncStatus').textContent=error.message;if($('garminWeightStatus'))$('garminWeightStatus').textContent=error.message;if($('sportStatus'))$('sportStatus').textContent=error.message;alert(error.message);return null}
  finally{garminSyncInProgress=false;activeSyncButtons.forEach(id=>{const b=$(id);if(b){b.disabled=false;b.classList.remove('is-loading');b.removeAttribute('aria-busy')}});document.querySelectorAll('#headerGarminSpinner').forEach(x=>x.classList.add('hidden'))}
 }
 $('garminForget').addEventListener('click',()=>{localStorage.removeItem(GARMIN_SESSION_KEY);$('garminPasswordStatus').textContent='Garmin-Anmeldung auf diesem Gerät gelöscht.'});
@@ -944,6 +945,7 @@ function syncLatestWeights(){return garminRequest('weight',weightSyncStartDate()
 
 $('homeWeightSync').onclick=syncLatestWeights;
 $('weightSyncIcon').onclick=syncLatestWeights;
+$('bodyMetricSync').onclick=syncLatestWeights;
 $('homeSportSync').onclick=()=>{const days=weekDaysForOffset(0);garminRequest('activities',days[0],days[6])};
 let weightSelIdx=null;
 const fmtDelta=v=>(v>0?'+':v<0?'−':'±')+Math.abs(v).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
