@@ -680,8 +680,8 @@ function weeklyCalorieTotals(days,goal,today){
  return {intake:logged.length?logged.reduce((n,date)=>n+sum(date),0):null,target:goal*days.length,logged:logged.length,balance:paired.length?paired.reduce((n,date)=>n+sum(date)-burnFor(date),0):null,paired:paired.length};
 }
 function drawWeekTotals(days,goal){
- const today=iso(new Date()),periods=[['Gewählte Woche',days.filter(d=>d<=today)],['7 Tage',lastDays(7)],['14 Tage',lastDays(14)],['30 Tage',lastDays(30)],['90 Tage',lastDays(90)]];
- const render=(containerId,kind)=>{
+ const today=iso(new Date()),intakePeriods=[['Gewählte Woche',days.filter(d=>d<=today)]],balancePeriods=[...intakePeriods,['7 Tage',lastDays(7)],['14 Tage',lastDays(14)],['30 Tage',lastDays(30)],['90 Tage',lastDays(90)]];
+ const render=(containerId,kind,periods)=>{
   const container=$(containerId);container.replaceChildren();const grid=document.createElement('div');grid.className='period-total-grid';
   periods.forEach(([label,range])=>{
    const dates=range.filter(d=>d<=today),tile=document.createElement('div');tile.className='period-total-tile';
@@ -692,21 +692,20 @@ function drawWeekTotals(days,goal){
    if(kind==='intake'){
     const logged=dates.filter(d=>labels.some(k=>day(d)[k]!==undefined)),total=logged.length?logged.reduce((n,d)=>n+sum(d),0):null,target=goal*dates.length;
     value.textContent=total===null?'–':fmt(total)+' kcal';
-    detail.textContent='Tagesziel gesamt: '+fmt(target)+' kcal';
+    detail.textContent='Ziel: '+fmt(target)+' kcal';
     if(total!==null)value.classList.add(total>target?'bad':'good');
-    note.textContent=logged.length+' / '+dates.length+' Tage';
+    note.textContent=logged.length+' / '+dates.length;
    }else{
     const paired=dates.filter(d=>burnFor(d)>0),balance=paired.length?paired.reduce((n,d)=>n+sum(d)-burnFor(d),0):null;
     value.textContent=balance===null?'–':kcalSigned(balance)+' kcal';
-    detail.textContent='Aufnahme minus Verbrauch';
     if(balance!==null)value.classList.add(balance<0?'good':balance>0?'bad':'muted');
-    note.textContent=paired.length+' / '+dates.length+' Tage';
+    note.textContent=paired.length+' / '+dates.length;
    }
    tile.append(name,value,detail,note);grid.append(tile);
   });
   container.append(grid);
  };
- render('intakePeriodTotals','intake');render('burnPeriodTotals','burn');
+ render('intakePeriodTotals','intake',intakePeriods);render('burnPeriodTotals','burn',balancePeriods);
 }
 function history(){
  const days=weekDaysForOffset(weekOffset),goal=Number(state.goal),values=days.map(sum);
