@@ -314,8 +314,9 @@ body{background-image:radial-gradient(120% 46% at 50% -6%,color-mix(in srgb,var(
 .sy-empty{padding:14px;border-radius:16px;background:var(--soft);font-size:13.5px;color:var(--muted);text-align:center}
 
 /* Aufgenommen / Verbraucht */
-.week-total-value{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.week-total-note{display:block;margin-top:5px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.week-total-card .avg-side{min-width:0;flex-shrink:0;max-width:65%}
+.week-total-card .avg-value{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:350px){.week-total-card .avg-tile.wide .avg-value{font-size:17px}}
 .chart .lbl.sel{fill:var(--ink);font-weight:800}
 .chart .bargrp,.chart .bar-in,.chart .bar-burn{transition:opacity .25s}
 .chart .bargrp.dim,.chart .dimmed{opacity:.3}
@@ -431,7 +432,7 @@ body.simple-mode #showBurnChart,body.simple-mode #burnPanel{display:none!importa
 <svg class="chart wx-chart" id="chart" role="img" aria-label="Kalorienverlauf"></svg>
 </div>
 <div class="card"><div id="intakeAverages"></div></div>
-<div class="card"><div class="card-head"><h2>Aufgenommen / Wochenziel</h2></div><div role="status"><strong class="week-total-value" id="intakeWeekTotal">–</strong><small class="week-total-note" id="intakeWeekTotalNote"></small></div></div></div>
+<div class="card week-total-card"><div class="avg-title">Aufgenommen / Wochenziel (kcal)</div><div class="avg-grid"><div class="avg-tile wide" role="status"><div><span class="avg-label">Gewählte Woche</span><small id="intakeWeekTotalNote"></small></div><div class="avg-side"><strong class="avg-value" id="intakeWeekTotal">–</strong></div></div></div></div></div>
 
 <div id="burnPanel" class="panel hidden">
 <div class="card"><div class="card-head"><h2>Verbraucht</h2><div class="card-actions"><button id="burnWeekSync" class="icon-btn home-sync-icon" type="button" aria-label="Garmin-Woche aktualisieren">↻</button><button id="burnTodayWeek" class="pill-btn" type="button">Aktuell</button></div></div>
@@ -440,7 +441,7 @@ body.simple-mode #showBurnChart,body.simple-mode #burnPanel{display:none!importa
 <svg class="chart wx-chart" id="compareChart" role="img" aria-label="Täglicher Vergleich von aufgenommenen und verbrauchten Kalorien"></svg>
 <div class="wx-stats" id="burnTiles"></div></div>
 <div class="card"><div id="burnAverages"></div></div>
-<div class="card"><div class="card-head"><h2>Wochenbilanz (Aufnahme − Verbrauch)</h2></div><div role="status"><strong class="week-total-value" id="burnWeekTotal">–</strong><small class="week-total-note" id="burnWeekTotalNote"></small></div></div></div>
+<div class="card week-total-card"><div class="avg-title">Wochenbilanz: Aufnahme − Verbrauch (kcal)</div><div class="avg-grid"><div class="avg-tile wide" role="status"><div><span class="avg-label">Gewählte Woche</span><small id="burnWeekTotalNote"></small></div><div class="avg-side"><strong class="avg-value" id="burnWeekTotal">–</strong></div></div></div></div></div>
 
 <div id="habitStatsSection" class="panel hidden"><div class="card"><div class="card-head"><h2>Tagesziele im Verlauf</h2><span class="subtle" id="habitRangeLabel">7 Tage</span></div>
 <div class="seg in-card habit-periods" role="group" aria-label="Zeitraum für Tagesziele"><button type="button" data-habit-period="7d" class="active" aria-pressed="true">7 Tage</button><button type="button" data-habit-period="1m" aria-pressed="false">1 Monat</button><button type="button" data-habit-period="6m" aria-pressed="false">6 Monate</button><button type="button" data-habit-period="2y" aria-pressed="false">2 Jahre</button></div>
@@ -671,9 +672,9 @@ function weeklyCalorieTotals(days,goal,today){
 }
 function drawWeekTotals(days,goal){
  const totals=weeklyCalorieTotals(days,goal,iso(new Date()));
- $('intakeWeekTotal').textContent=(totals.intake===null?'–':fmt(totals.intake))+' / '+fmt(totals.target)+' kcal';
+ $('intakeWeekTotal').textContent=(totals.intake===null?'–':fmt(totals.intake))+' / '+fmt(totals.target);
  $('intakeWeekTotalNote').textContent=totals.logged+' von '+days.length+' Tagen erfasst · Tagesziel × '+days.length;
- $('burnWeekTotal').textContent=totals.balance===null?'–':kcalSigned(totals.balance)+' kcal';
+ $('burnWeekTotal').textContent=totals.balance===null?'–':kcalSigned(totals.balance);
  const status=totals.balance===null?'Keine gemeinsamen Daten':totals.balance<0?'Defizit':totals.balance>0?'Überschuss':'Ausgeglichen';
  $('burnWeekTotalNote').textContent=status+' · '+totals.paired+' von '+days.length+' Tagen mit Essen und Garmin';
 }
