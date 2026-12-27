@@ -314,10 +314,8 @@ body{background-image:radial-gradient(120% 46% at 50% -6%,color-mix(in srgb,var(
 .sy-empty{padding:14px;border-radius:16px;background:var(--soft);font-size:13.5px;color:var(--muted);text-align:center}
 
 /* Aufgenommen / Verbraucht */
-.meal-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-.mchip{display:flex;align-items:center;gap:8px;min-width:0;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:12.5px}
-.mchip span{flex:1;min-width:0;color:var(--muted);font-weight:600}
-.mchip b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.week-total-value{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.week-total-note{display:block;margin-top:5px;font-size:12.5px;line-height:1.4;color:var(--muted)}
 .chart .lbl.sel{fill:var(--ink);font-weight:800}
 .chart .bargrp,.chart .bar-in,.chart .bar-burn{transition:opacity .25s}
 .chart .bargrp.dim,.chart .dimmed{opacity:.3}
@@ -431,17 +429,18 @@ body.simple-mode #showBurnChart,body.simple-mode #burnPanel{display:none!importa
 <div class="week-nav"><button id="intakePrevWeek" type="button" aria-label="Vorherige Woche">‹</button><strong id="intakeWeekLabel"></strong><button id="intakeNextWeek" type="button" aria-label="Nächste Woche">›</button></div>
 <div class="wx-read"><div><div class="wx-label" id="intakeReadLabel">Ø pro Tag</div><div class="wx-value"><span id="intakeReadValue">–</span> <small>kcal</small></div></div><span class="chip neutral" id="intakeReadChip">–</span></div>
 <svg class="chart wx-chart" id="chart" role="img" aria-label="Kalorienverlauf"></svg>
-<div class="wx-tile" role="status"><span>Aufgenommen / Wochenziel</span><strong id="intakeWeekTotal">–</strong><small id="intakeWeekTotalNote"></small></div>
-<div class="meal-chips" id="intakeMeals"></div></div>
-<div class="card"><div id="intakeAverages"></div></div></div>
+</div>
+<div class="card"><div id="intakeAverages"></div></div>
+<div class="card"><div class="card-head"><h2>Aufgenommen / Wochenziel</h2></div><div role="status"><strong class="week-total-value" id="intakeWeekTotal">–</strong><small class="week-total-note" id="intakeWeekTotalNote"></small></div></div></div>
 
 <div id="burnPanel" class="panel hidden">
 <div class="card"><div class="card-head"><h2>Verbraucht</h2><div class="card-actions"><button id="burnWeekSync" class="icon-btn home-sync-icon" type="button" aria-label="Garmin-Woche aktualisieren">↻</button><button id="burnTodayWeek" class="pill-btn" type="button">Aktuell</button></div></div>
 <div class="week-nav"><button id="burnPrevWeek" type="button" aria-label="Vorherige Woche">‹</button><strong id="burnWeekLabel"></strong><button id="burnNextWeek" type="button" aria-label="Nächste Woche">›</button></div>
 <div class="wx-read"><div><div class="wx-label" id="burnReadLabel">Ø Bilanz pro Tag</div><div class="wx-value"><span id="burnReadValue">–</span> <small>kcal</small></div></div><span class="chip neutral" id="burnReadChip">–</span></div>
 <svg class="chart wx-chart" id="compareChart" role="img" aria-label="Täglicher Vergleich von aufgenommenen und verbrauchten Kalorien"></svg>
-<div class="wx-stats" id="burnTiles"></div><div class="wx-stats"><div class="wx-tile wide" role="status"><span>Wochenbilanz (Aufnahme − Verbrauch)</span><strong id="burnWeekTotal">–</strong><small id="burnWeekTotalNote"></small></div></div></div>
-<div class="card"><div id="burnAverages"></div></div></div>
+<div class="wx-stats" id="burnTiles"></div></div>
+<div class="card"><div id="burnAverages"></div></div>
+<div class="card"><div class="card-head"><h2>Wochenbilanz (Aufnahme − Verbrauch)</h2></div><div role="status"><strong class="week-total-value" id="burnWeekTotal">–</strong><small class="week-total-note" id="burnWeekTotalNote"></small></div></div></div>
 
 <div id="habitStatsSection" class="panel hidden"><div class="card"><div class="card-head"><h2>Tagesziele im Verlauf</h2><span class="subtle" id="habitRangeLabel">7 Tage</span></div>
 <div class="seg in-card habit-periods" role="group" aria-label="Zeitraum für Tagesziele"><button type="button" data-habit-period="7d" class="active" aria-pressed="true">7 Tage</button><button type="button" data-habit-period="1m" aria-pressed="false">1 Monat</button><button type="button" data-habit-period="6m" aria-pressed="false">6 Monate</button><button type="button" data-habit-period="2y" aria-pressed="false">2 Jahre</button></div>
@@ -702,8 +701,6 @@ function history(){
  $('intakeReadLabel').textContent=sel?longDay(sel):'Ø pro Tag · '+(past.length?past.length+(past.length===1?' Tag':' Tage'):'keine Einträge');
  $('intakeReadValue').textContent=total===null?'–':fmt(total);
  if(total===null){chip.textContent='–';chip.className='chip neutral'}else{const d=total-goal;chip.textContent=kcalSigned(d)+' zum Ziel';chip.className='chip '+(d<=0?'good':'bad')}
- const mealBox=$('intakeMeals');mealBox.replaceChildren();
- labels.forEach((k,j)=>{const vals=pool.map(d=>Number(day(d)[k])||0),v=has&&vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0,c=document.createElement('div');c.className='mchip';c.innerHTML='<i class="dot m'+j+'"></i><span>'+k+'</span><b>'+(v>0?fmt(v):'–')+'</b>';mealBox.append(c)});
  $('intakeWeekLabel').textContent=dateRangeLabel(days);$('burnWeekLabel').textContent=dateRangeLabel(days);
  $('intakeNextWeek').hidden=weekOffset===0;$('burnNextWeek').hidden=weekOffset===0;
  drawWeekTotals(days,goal);drawComparisonChart(days);drawAverages('intakeAverages','intake');drawAverages('burnAverages','burn');
