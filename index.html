@@ -317,7 +317,7 @@ body{background-image:radial-gradient(120% 46% at 50% -6%,color-mix(in srgb,var(
 .period-total-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 #intakePeriodTotals .period-total-grid{grid-template-columns:1fr}
 #burnPeriodTotals .period-total-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#burnPeriodTotals .period-total-tile:first-child{grid-column:1/-1}
-.period-total-tile{background:var(--soft);border-radius:13px;padding:11px 12px;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.period-total-tile{background:var(--soft);border-radius:13px;padding:11px 12px;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}.period-total-tile.wide{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center;text-align:left;gap:12px}.period-total-tile.wide .period-total-label{text-align:left}.period-total-tile.wide .period-total-side{min-width:0;max-width:65%;flex-shrink:0;text-align:right}.period-total-tile.wide .period-total-value,.period-total-tile.wide .period-total-detail{width:auto;text-align:right}.period-total-tile.wide small{text-align:left}
 .period-total-label{font-size:11px;font-weight:650;color:var(--muted);line-height:1.2;text-align:center}
 .period-total-value{display:block;font-size:17px;font-weight:800;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:center;width:100%}
 .period-total-detail{display:block;font-size:11px;line-height:1.25;color:var(--muted);font-variant-numeric:tabular-nums;text-align:center;width:100%}
@@ -686,7 +686,7 @@ function drawWeekTotals(days,goal){
  const render=(containerId,kind,periods)=>{
   const container=$(containerId);container.replaceChildren();const grid=document.createElement('div');grid.className='period-total-grid';
   periods.forEach(([label,range])=>{
-   const dates=range.filter(d=>d<=today),tile=document.createElement('div');tile.className='period-total-tile';
+   const dates=range.filter(d=>d<=today),tile=document.createElement('div');const wide=label==='Gewählte Woche';tile.className='period-total-tile'+(wide?' wide':'');
    const name=document.createElement('span');name.className='period-total-label';name.textContent=label;
    const value=document.createElement('strong');value.className='period-total-value';
    const detail=document.createElement('span');detail.className='period-total-detail';
@@ -703,7 +703,7 @@ function drawWeekTotals(days,goal){
     if(balance!==null)value.classList.add(balance<0?'good':balance>0?'bad':'muted');
     note.textContent=paired.length+' / '+dates.length;
    }
-   tile.append(name,value,detail,note);grid.append(tile);
+   if(wide){const left=document.createElement('div');left.append(name,note);const right=document.createElement('div');right.className='period-total-side';right.append(value,detail);tile.append(left,right)}else tile.append(name,value,detail,note);grid.append(tile);
   });
   container.append(grid);
  };
