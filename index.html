@@ -316,7 +316,7 @@ body{background-image:radial-gradient(120% 46% at 50% -6%,color-mix(in srgb,var(
 /* Zeitraum-Summen: breite, gut lesbare Kacheln */
 .period-total-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 #intakePeriodTotals .period-total-grid{grid-template-columns:1fr}
-#burnPeriodTotals .period-total-grid{grid-template-columns:1fr}
+#burnPeriodTotals .period-total-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#burnPeriodTotals .period-total-tile:first-child{grid-column:1/-1}
 .period-total-tile{background:var(--soft);border-radius:13px;padding:11px 12px;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
 .period-total-label{font-size:11px;font-weight:650;color:var(--muted);line-height:1.2;text-align:center}
 .period-total-value{display:block;font-size:17px;font-weight:800;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:center;width:100%}
