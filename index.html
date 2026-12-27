@@ -431,6 +431,7 @@ body.simple-mode #showBurnChart,body.simple-mode #burnPanel{display:none!importa
 <div class="week-nav"><button id="intakePrevWeek" type="button" aria-label="Vorherige Woche">‹</button><strong id="intakeWeekLabel"></strong><button id="intakeNextWeek" type="button" aria-label="Nächste Woche">›</button></div>
 <div class="wx-read"><div><div class="wx-label" id="intakeReadLabel">Ø pro Tag</div><div class="wx-value"><span id="intakeReadValue">–</span> <small>kcal</small></div></div><span class="chip neutral" id="intakeReadChip">–</span></div>
 <svg class="chart wx-chart" id="chart" role="img" aria-label="Kalorienverlauf"></svg>
+<div class="wx-tile" role="status"><span>Aufgenommen / Wochenziel</span><strong id="intakeWeekTotal">–</strong><small id="intakeWeekTotalNote"></small></div>
 <div class="meal-chips" id="intakeMeals"></div></div>
 <div class="card"><div id="intakeAverages"></div></div></div>
 
@@ -439,7 +440,7 @@ body.simple-mode #showBurnChart,body.simple-mode #burnPanel{display:none!importa
 <div class="week-nav"><button id="burnPrevWeek" type="button" aria-label="Vorherige Woche">‹</button><strong id="burnWeekLabel"></strong><button id="burnNextWeek" type="button" aria-label="Nächste Woche">›</button></div>
 <div class="wx-read"><div><div class="wx-label" id="burnReadLabel">Ø Bilanz pro Tag</div><div class="wx-value"><span id="burnReadValue">–</span> <small>kcal</small></div></div><span class="chip neutral" id="burnReadChip">–</span></div>
 <svg class="chart wx-chart" id="compareChart" role="img" aria-label="Täglicher Vergleich von aufgenommenen und verbrauchten Kalorien"></svg>
-<div class="wx-stats" id="burnTiles"></div></div>
+<div class="wx-stats" id="burnTiles"></div><div class="wx-stats"><div class="wx-tile wide" role="status"><span>Wochenbilanz (Aufnahme − Verbrauch)</span><strong id="burnWeekTotal">–</strong><small id="burnWeekTotalNote"></small></div></div></div>
 <div class="card"><div id="burnAverages"></div></div></div>
 
 <div id="habitStatsSection" class="panel hidden"><div class="card"><div class="card-head"><h2>Tagesziele im Verlauf</h2><span class="subtle" id="habitRangeLabel">7 Tage</span></div>
@@ -664,6 +665,19 @@ function bindDayColumns(el,g,days,selDate,onSelect){
 function dayAxisLabels(el,g,days,selDate){days.forEach((date,i)=>{const cx=g.L+i*g.cell+g.cell/2,cls='lbl'+(date===todayKey?' today':'')+(date===selDate?' sel':'');el('text',{class:cls,x:cx,y:g.T+g.PH+16,'text-anchor':'middle'},WEEKDAYS[parse(date).getDay()]);el('text',{class:cls,x:cx,y:g.T+g.PH+29,'text-anchor':'middle'},shortDate(date))})}
 const longDay=d=>parse(d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
 const kcalSigned=v=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v));
+function weeklyCalorieTotals(days,goal,today){
+ const logged=days.filter(date=>date<=today&&labels.some(k=>day(date)[k]!==undefined));
+ const paired=logged.filter(date=>burnFor(date)>0);
+ return {intake:logged.length?logged.reduce((n,date)=>n+sum(date),0):null,target:goal*days.length,logged:logged.length,balance:paired.length?paired.reduce((n,date)=>n+sum(date)-burnFor(date),0):null,paired:paired.length};
+}
+function drawWeekTotals(days,goal){
+ const totals=weeklyCalorieTotals(days,goal,iso(new Date()));
+ $('intakeWeekTotal').textContent=(totals.intake===null?'–':fmt(totals.intake))+' / '+fmt(totals.target)+' kcal';
+ $('intakeWeekTotalNote').textContent=totals.logged+' von '+days.length+' Tagen erfasst · Tagesziel × '+days.length;
+ $('burnWeekTotal').textContent=totals.balance===null?'–':kcalSigned(totals.balance)+' kcal';
+ const status=totals.balance===null?'Keine gemeinsamen Daten':totals.balance<0?'Defizit':totals.balance>0?'Überschuss':'Ausgeglichen';
+ $('burnWeekTotalNote').textContent=status+' · '+totals.paired+' von '+days.length+' Tagen mit Essen und Garmin';
+}
 function history(){
  const days=weekDaysForOffset(weekOffset),goal=Number(state.goal),values=days.map(sum);
  if(!days.includes(intakeSel))intakeSel=null;if(!days.includes(burnSel))burnSel=null;
@@ -692,7 +706,7 @@ function history(){
  labels.forEach((k,j)=>{const vals=pool.map(d=>Number(day(d)[k])||0),v=has&&vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0,c=document.createElement('div');c.className='mchip';c.innerHTML='<i class="dot m'+j+'"></i><span>'+k+'</span><b>'+(v>0?fmt(v):'–')+'</b>';mealBox.append(c)});
  $('intakeWeekLabel').textContent=dateRangeLabel(days);$('burnWeekLabel').textContent=dateRangeLabel(days);
  $('intakeNextWeek').hidden=weekOffset===0;$('burnNextWeek').hidden=weekOffset===0;
- drawComparisonChart(days);drawAverages('intakeAverages','intake');drawAverages('burnAverages','burn');
+ drawWeekTotals(days,goal);drawComparisonChart(days);drawAverages('intakeAverages','intake');drawAverages('burnAverages','burn');
 }
 function drawComparisonChart(days){
  const svg=$('compareChart');if(!svg)return;
