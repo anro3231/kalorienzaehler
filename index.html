@@ -313,16 +313,14 @@ body{background-image:radial-gradient(120% 46% at 50% -6%,color-mix(in srgb,var(
 .sy-subrow span:last-child{flex:none;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
 .sy-empty{padding:14px;border-radius:16px;background:var(--soft);font-size:13.5px;color:var(--muted);text-align:center}
 
-/* Kompakte Zeitraum-Summen */
-.period-total-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.period-total-tile{background:var(--soft);border-radius:11px;padding:8px 6px;text-align:center;min-width:0}
-.period-total-tile.featured{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;gap:8px;padding:9px 11px}
-.period-total-label{display:block;font-size:10px;font-weight:650;color:var(--muted);line-height:1.25}
-.period-total-value{display:block;font-size:14px;font-weight:750;line-height:1.25;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:3px}
-.period-total-tile.featured .period-total-value{font-size:16px;text-align:right;margin:0}
-.period-total-target{display:block;font-size:10px;font-weight:550;color:var(--muted);letter-spacing:0;margin-top:1px}
-.period-total-tile small{display:block;font-size:9px;line-height:1.25;color:var(--muted);margin-top:3px}
-@media(max-width:390px){.period-total-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.period-total-tile{padding:7px 5px}.period-total-value{font-size:13px}.period-total-tile.featured .period-total-value{font-size:15px}}
+/* Sehr kompakte Zeitraum-Summen */
+.period-total-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.period-total-tile{background:var(--soft);border-radius:9px;padding:6px 4px;text-align:center;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.period-total-tile.featured{grid-column:auto}
+.period-total-label{display:block;font-size:9px;font-weight:600;color:var(--muted);line-height:1.15;min-height:20px}
+.period-total-value{display:block;font-size:11px;font-weight:750;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.period-total-tile small{display:block;font-size:9px;line-height:1.1;color:var(--muted);margin:0}
+@media(max-width:390px){.period-total-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.period-total-tile{padding:6px 3px}.period-total-label{font-size:9px}.period-total-value{font-size:11px}}
 
 /* Aufgenommen / Verbraucht */
 .week-total-card .avg-side{min-width:0;flex-shrink:0;max-width:65%}
@@ -684,26 +682,24 @@ function weeklyCalorieTotals(days,goal,today){
 function drawWeekTotals(days,goal){
  const today=iso(new Date()),periods=[['Gewählte Woche',days.filter(d=>d<=today)],['7 Tage',lastDays(7)],['14 Tage',lastDays(14)],['30 Tage',lastDays(30)],['90 Tage',lastDays(90)]];
  const render=(containerId,kind)=>{
-  const container=$(containerId);container.replaceChildren();const grid=document.createElement('div');grid.className='avg-grid';
+  const container=$(containerId);container.replaceChildren();const grid=document.createElement('div');grid.className='period-total-grid';
   periods.forEach(([label,range],i)=>{
    const dates=range.filter(d=>d<=today),tile=document.createElement('div');tile.className='period-total-tile'+(i===0?' featured':'');
-   const name=document.createElement('span');name.className='avg-label';name.textContent=label;
-   const value=document.createElement('strong');value.className='avg-value';
+   const name=document.createElement('span');name.className='period-total-label';name.textContent=label;
+   const value=document.createElement('strong');value.className='period-total-value';
    const note=document.createElement('small');
    if(kind==='intake'){
     const logged=dates.filter(d=>labels.some(k=>day(d)[k]!==undefined)),total=logged.length?logged.reduce((n,d)=>n+sum(d),0):null,target=goal*dates.length;
-    value.innerHTML=total===null?'–':fmt(total)+'<span class="period-total-target">von '+fmt(target)+'</span>';
+    value.textContent=total===null?'–':fmt(total);
     if(total!==null)value.classList.add(total>target?'bad':'good');
-    note.textContent=logged.length+'/'+dates.length+' Tage erfasst';
+    note.textContent=logged.length+' / '+dates.length;
    }else{
     const paired=dates.filter(d=>burnFor(d)>0),balance=paired.length?paired.reduce((n,d)=>n+sum(d)-burnFor(d),0):null;
     value.textContent=balance===null?'–':kcalSigned(balance);
     if(balance!==null)value.classList.add(balance<0?'good':balance>0?'bad':'muted');
-    note.textContent=(balance===null?'Keine Daten':balance<0?'Defizit':balance>0?'Überschuss':'Ausgeglichen')+' · '+paired.length+'/'+dates.length+' Tage';
+    note.textContent=paired.length+' / '+dates.length;
    }
-   if(i===0){const left=document.createElement('div'),right=document.createElement('div');right.className='avg-side';left.append(name,note);right.append(value);tile.append(left,right)}
-   else tile.append(name,value,note);
-   grid.append(tile);
+   tile.append(name,value,note);grid.append(tile);
   });
   container.append(grid);
  };
