@@ -325,9 +325,7 @@ body{background-image:radial-gradient(120% 46% at 50% -6%,color-mix(in srgb,var(
 @media(max-width:390px){.period-total-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.period-total-tile{padding:9px 9px}.period-total-value{font-size:15px}.period-total-detail{font-size:10px}}
 
 /* Aufgenommen / Verbraucht */
-.stat-summary-heading{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border-left:4px solid var(--accent)}
-.stat-summary-heading h3{font-size:18px;font-weight:850;line-height:1.2;letter-spacing:.035em;color:var(--ink)}
-.stat-summary-heading p{margin-top:4px;font-size:12px;font-weight:600;line-height:1.35;color:var(--ink)}
+.stat-summary-heading{margin:0 0 10px;font-size:15px;font-weight:700;line-height:1.3;color:var(--ink)}
 .week-total-card .avg-side{min-width:0;flex-shrink:0;max-width:65%}
 .week-total-card .avg-value{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:350px){.week-total-card .avg-tile.wide .avg-value{font-size:17px}}
@@ -445,7 +443,7 @@ body.simple-mode #showBurnChart,body.simple-mode #burnPanel{display:none!importa
 <div class="wx-read"><div><div class="wx-label" id="intakeReadLabel">Ø pro Tag</div><div class="wx-value"><span id="intakeReadValue">–</span> <small>kcal</small></div></div><span class="chip neutral" id="intakeReadChip">–</span></div>
 <svg class="chart wx-chart" id="chart" role="img" aria-label="Kalorienverlauf"></svg>
 </div>
-<div class="card week-total-card"><div class="stat-summary-heading"><h3>SUMME</h3><p>Aufnahme / Tagesziele im Zeitraum (kcal)</p></div><div id="intakePeriodTotals"></div></div>
+<div class="card week-total-card"><h3 class="stat-summary-heading">Summe</h3><div id="intakePeriodTotals"></div></div>
 <div class="card"><div id="intakeAverages"></div></div></div>
 
 <div id="burnPanel" class="panel hidden">
@@ -454,7 +452,7 @@ body.simple-mode #showBurnChart,body.simple-mode #burnPanel{display:none!importa
 <div class="wx-read"><div><div class="wx-label" id="burnReadLabel">Ø Bilanz pro Tag</div><div class="wx-value"><span id="burnReadValue">–</span> <small>kcal</small></div></div><span class="chip neutral" id="burnReadChip">–</span></div>
 <svg class="chart wx-chart" id="compareChart" role="img" aria-label="Täglicher Vergleich von aufgenommenen und verbrauchten Kalorien"></svg>
 <div class="wx-stats" id="burnTiles"></div></div>
-<div class="card week-total-card"><div class="stat-summary-heading"><h3>SUMME</h3><p>Differenz im Zeitraum: Aufnahme − Verbrauch (kcal)</p></div><div id="burnPeriodTotals"></div></div>
+<div class="card week-total-card"><h3 class="stat-summary-heading">Summe</h3><div id="burnPeriodTotals"></div></div>
 <div class="card"><div id="burnAverages"></div></div></div>
 
 <div id="habitStatsSection" class="panel hidden"><div class="card"><div class="card-head"><h2>Tagesziele im Verlauf</h2><span class="subtle" id="habitRangeLabel">7 Tage</span></div>
@@ -640,10 +638,7 @@ function avgSpan(kind,dates){
 function drawAverages(containerId,kind){
  const container=$(containerId);container.replaceChildren();
  const today=iso(new Date());
- const title=document.createElement('div');title.className='stat-summary-heading';
- const heading=document.createElement('h3');heading.textContent='DURCHSCHNITT';
- const description=document.createElement('p');description.textContent=kind==='intake'?'Aufnahme pro Tag (kcal)':'Differenz pro Tag: Aufnahme − Verbrauch (kcal)';
- title.append(heading,description);
+ const title=document.createElement('h3');title.className='stat-summary-heading';title.textContent='Durchschnitt';
  const grid=document.createElement('div');grid.className='period-total-grid';
  const rows=[['Gewählte Woche',weekDaysForOffset(weekOffset).filter(date=>date<=today),true],['7 Tage',lastDays(7)],['14 Tage',lastDays(14)],['30 Tage',lastDays(30)],['90 Tage',lastDays(90)]];
  rows.forEach(([label,dates,wide])=>{
