@@ -632,7 +632,7 @@ let weekOffset=0,sportWeekOffset=0;
 function dateRangeLabel(days){const a=parse(days[0]),b=parse(days[days.length-1]),f=(d,y)=>d.toLocaleDateString('de-DE',y?{day:'2-digit',month:'2-digit',year:'numeric'}:{day:'2-digit',month:'2-digit'});return f(a,a.getFullYear()!==b.getFullYear())+' – '+f(b,true)}
 function lastDays(count){const end=parse(iso(new Date()));return Array.from({length:count},(_,i)=>{const d=new Date(end);d.setDate(end.getDate()-(count-1-i));return iso(d)})}
 function avgSpan(kind,dates){
- const vals=kind==='intake'?dates.filter(date=>labels.some(k=>day(date)[k]!==undefined)).map(sum):dates.filter(date=>burnFor(date)>0).map(date=>sum(date)-burnFor(date));
+ const vals=kind==='intake'?dates.filter(date=>labels.some(k=>day(date)[k]!==undefined)).map(sum):dates.filter(date=>labels.some(k=>day(date)[k]!==undefined)&&burnFor(date)>0).map(date=>sum(date)-burnFor(date));
  return {avg:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null,n:vals.length};
 }
 function drawAverages(containerId,kind){
@@ -699,7 +699,7 @@ function drawWeekTotals(days,goal){
     if(total!==null)value.classList.add(total>target?'bad':'good');
     note.textContent=logged.length+' / '+dates.length;
    }else{
-    const paired=dates.filter(d=>burnFor(d)>0),balance=paired.length?paired.reduce((n,d)=>n+sum(d)-burnFor(d),0):null;
+    const paired=dates.filter(d=>labels.some(k=>day(d)[k]!==undefined)&&burnFor(d)>0),balance=paired.length?paired.reduce((n,d)=>n+sum(d)-burnFor(d),0):null;
     value.textContent=balance===null?'–':kcalSigned(balance)+' kcal';
     if(balance!==null)value.classList.add(balance<0?'good':balance>0?'bad':'muted');
     note.textContent=paired.length+' / '+dates.length;
@@ -751,7 +751,7 @@ function drawComparisonChart(days){
  dayAxisLabels(el,g,days,burnSel);columns();
  svg.setAttribute('aria-label','Aufgenommene und verbrauchte Kalorien der angezeigten Woche.');
  // Anzeige: Wochenschnitt oder gewählter Tag
- const withBurn=days.filter(d=>d<=todayKey&&burnFor(d)>0),pool=burnSel?(burnFor(burnSel)>0?[burnSel]:[]):withBurn,chip=$('burnReadChip');
+ const withBurn=days.filter(d=>d<=todayKey&&labels.some(k=>day(d)[k]!==undefined)&&burnFor(d)>0),pool=burnSel?(labels.some(k=>day(burnSel)[k]!==undefined)&&burnFor(burnSel)>0?[burnSel]:[]):withBurn,chip=$('burnReadChip');
  const avg=f=>pool.length?pool.reduce((a,d)=>a+f(d),0)/pool.length:null,inn=avg(sum),out=avg(burnFor);
  $('burnReadLabel').textContent=burnSel?longDay(burnSel):'Ø Bilanz pro Tag · '+(pool.length?pool.length+(pool.length===1?' Tag':' Tage'):'keine Garmin-Daten');
  if(pool.length){
